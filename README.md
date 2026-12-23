@@ -30,7 +30,7 @@
 
 视频介绍：《未来已来 AI 智能官网》（时长约 3 分 06 秒，1920×1080，60fps）。
 
-> 视频文件约 738 MB，超过 GitHub 单文件 100 MB 的限制，因此不直接放在代码仓库中。发布时会通过 GitHub Release 附件或压缩后的版本提供，链接确定后补充在这里。
+视频文件约 738 MB，超过 GitHub 单文件 100 MB 的限制，因此不直接放在代码仓库中。可在 [v1.0.0 发布页](https://github.com/ttlove319/weilai-ai-marketing/releases/tag/v1.0.0) 下载 [介绍视频](https://github.com/ttlove319/weilai-ai-marketing/releases/download/v1.0.0/weilai-ai-marketing-intro.mp4)。
 
 ---
 
