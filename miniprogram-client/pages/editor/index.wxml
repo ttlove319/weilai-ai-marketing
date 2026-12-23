@@ -1,0 +1,137 @@
+<view class="page-container">
+  <!-- Top Navigation/Header Area -->
+  <view class="editor-header">
+    <text class="header-title">发布新文章</text>
+  </view>
+
+  <scroll-view scroll-y class="editor-content" enable-flex>
+    <!-- Main Card -->
+    <view class="card-box">
+      
+      <!-- Category Section (Moved to top as per previous flow) -->
+      <view class="form-section">
+        <text class="label">选择分类</text>
+        <picker bindchange="handleCategoryChange" value="{{categoryIndex}}" range="{{categories}}" range-key="name">
+          <view class="picker-input">
+            <text>{{categories[categoryIndex].name}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- Title Section -->
+      <view class="form-section">
+        <view class="section-header">
+          <text class="label">文章标题</text>
+          <view class="ai-actions">
+            <view class="ai-btn purple" bindtap="handleAiTitle" data-type="generate_title">
+              <text class="icon">✨</text>
+              <text>AI 生成</text>
+            </view>
+            <view class="ai-btn blue" bindtap="handleAiTitle" data-type="title">
+              <text class="icon">🔄</text>
+              <text>AI 改写</text>
+            </view>
+          </view>
+        </view>
+        <input 
+          class="input-field title-input" 
+          placeholder="请输入文章标题..." 
+          placeholder-class="placeholder" 
+          value="{{title}}" 
+          bindinput="onTitleInput"
+        />
+      </view>
+
+      <!-- Cover Image Section -->
+      <view class="form-section">
+        <text class="label">封面图片</text>
+        
+        <view class="cover-uploader" wx:if="{{!coverImage}}">
+          <view class="upload-area" bindtap="chooseImage">
+            <text class="upload-icon">+</text>
+            <text class="upload-hint">点击上传图片</text>
+          </view>
+          
+          <view class="or-divider">OR</view>
+          
+          <view class="ai-image-generator">
+            <input 
+              class="ai-prompt-input" 
+              placeholder="输入提示词生成封面..." 
+              placeholder-class="placeholder"
+              value="{{aiImagePrompt}}"
+              bindinput="onAiPromptInput"
+            />
+            <view class="ai-gen-btn {{isGeneratingImage ? 'loading' : ''}}" bindtap="handleAiGenerateImage">
+              <text>{{isGeneratingImage ? '生成中...' : 'AI 绘画'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="cover-preview-box" wx:else>
+          <image src="{{coverImage}}" mode="aspectFill" class="cover-image" />
+          <view class="remove-btn" bindtap="removeImage">×</view>
+        </view>
+      </view>
+
+      <!-- Content Section -->
+      <view class="form-section">
+        <view class="section-header">
+          <text class="label">正文内容</text>
+          <view class="ai-actions">
+             <view class="ai-btn blue" bindtap="handleAiRewrite" data-type="content">
+              <text class="icon">📝</text>
+              <text>AI 润色</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- Editor Toolbar -->
+        <view class="editor-toolbar">
+            <view class="tool-item" catchtap="format" data-name="bold"><text class="icon {{formats.bold ? 'active' : ''}}" style="font-weight: bold;">B</text></view>
+            <view class="tool-item" catchtap="format" data-name="italic"><text class="icon {{formats.italic ? 'active' : ''}}" style="font-style: italic;">I</text></view>
+            <view class="tool-item" catchtap="format" data-name="header" data-value="2"><text class="icon {{formats.header === 2 ? 'active' : ''}}" style="font-weight: bold;">H2</text></view>
+            <view class="tool-item" catchtap="format" data-name="list" data-value="ordered"><text class="icon {{formats.list === 'ordered' ? 'active' : ''}}">1.</text></view>
+            <view class="tool-item" catchtap="format" data-name="list" data-value="bullet"><text class="icon {{formats.list === 'bullet' ? 'active' : ''}}">•</text></view>
+            <view class="tool-item" catchtap="insertImage"><text class="icon">🖼️</text></view>
+        </view>
+
+        <editor 
+          id="editor"
+          class="editor-container" 
+          placeholder="在此输入正文内容..." 
+          placeholder-class="placeholder" 
+          bindinput="onEditorInput"
+          bindready="onEditorReady"
+          bindstatuschange="onStatusChange"
+        ></editor>
+      </view>
+
+      <!-- Tags Section -->
+      <view class="form-section last">
+        <text class="label">标签 (用逗号分隔)</text>
+        <input 
+          class="input-field tags-input" 
+          placeholder="例如: AI, 科技, 深度学习" 
+          placeholder-class="placeholder" 
+          value="{{tags}}" 
+          bindinput="onTagsInput"
+        />
+      </view>
+
+    </view>
+    
+    <view class="bottom-spacer"></view>
+  </scroll-view>
+
+  <!-- Bottom Action Bar -->
+  <view class="action-bar">
+    <view class="back-btn" bindtap="goBack">
+      <text>取消</text>
+    </view>
+    <button class="publish-btn" bindtap="submitPost" loading="{{submitting}}">
+      <text>{{submitting ? '发布中...' : '发布文章'}}</text>
+    </button>
+  </view>
+</view>

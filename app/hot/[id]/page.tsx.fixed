@@ -1,0 +1,482 @@
+import { prisma } from '@/app/lib/prisma';
+import { notFound } from 'next/navigation';
+import { Calendar, ArrowLeft, ExternalLink, Globe, Tag } from 'lucide-react';
+import Link from 'next/link';
+import { Metadata } from 'next';
+import ViewCount from '@/app/components/ViewCount';
+import fs from 'node:fs';
+import path from 'node:path';
+import { getSettings } from '@/app/lib/settings';
+import { getNavigation } from '@/app/lib/navigation';
+import { getHotTags } from '@/app/actions/get-hot-tags';
+import ModernLayout from '@/app/components/modern/ModernLayout';
+import ModernSearch from '@/app/components/modern/ModernSearch';
+import ReadAloudButton from '@/app/components/modern/ReadAloudButton';
+
+// 修复：使用动态导入或try-catch包装DOMPurify
+let DOMPurify: any;
+try {
+  DOMPurify = require('isomorphic-dompurify');
+} catch (e) {
+  console.error('DOMPurify加载失败:', e);
+}
+
+// 安全的HTML清理函数
+function sanitizeHtml(html: string | null | undefined): string {
+  if (!html) return '';
+  
+  try {
+    if (DOMPurify && DOMPurify.default) {
+      return DOMPurify.default.sanitize(html);
+    }
+    // 如果DOMPurify不可用，使用基本的HTML转义
+    return html
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  } catch (e) {
+    console.error('HTML清理失败:', e);
+    return html || '';
+  }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const numId = parseInt(id);
+
+  if (numId > 100000) {
+      const userPost = await prisma.userpost.findUnique({
+          where: { id: numId - 100000 },
+          select: { title: true, content: true, coverImage: true, createdAt: true }
+      });
+      if (!userPost) return { title: '文章未找到' };
+      
+      const summary = userPost.content?.substring(0, 150).replace(/<[^>]+>/g, '') || '';
+      return {
+          title: userPost.title,
+          description: summary,
+          openGraph: {
+              title: userPost.title,
+              description: summary,
+              type: 'article',
+              publishedTime: userPost.createdAt.toISOString(),
+              images: userPost.coverImage ? [userPost.coverImage] : [],
+          },
+          twitter: {
+              card: 'summary_large_image',
+              title: userPost.title,
+              description: summary,
+              images: userPost.coverImage ? [userPost.coverImage] : [],
+          }
+      };
+  }
+
+  // 修复：添加try-catch防止查询失败
+  let article: any = null;
+  try {
+    article = await prisma.hotarticle.findUnique({
+      where: { id: numId },
+      select: { 
+        title: true, 
+        summary: true,
+        coverImage: true,
+        publishedAt: true,
+        createdAt: true,
+        tags: true
+      }
+    });
+  } catch (e) {
+    console.error('查询文章失败:', e);
+  }
+
+  if (!article) {
+    return {
+      title: '文章未找到',
+    };
+  }
+
+  // 修复：安全地解析tags
+  let keywords: string[] = [];
+  try {
+    if (article.tags) {
+      const parsed = JSON.parse(article.tags);
+      if (Array.isArray(parsed)) keywords = parsed;
+    }
+  } catch (e) {
+    console.error('解析tags失败:', e);
+  }
+
+  return {
+    title: article.title,
+    description: article.summary || '',
+    keywords: keywords,
+    openGraph: {
+      title: article.title,
+      description: article.summary || undefined,
+      type: 'article',
+      publishedTime: article.publishedAt?.toISOString() || article.createdAt?.toISOString(),
+      images: article.coverImage ? [article.coverImage] : [],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: article.title,
+      description: article.summary || undefined,
+      images: article.coverImage ? [article.coverImage] : [],
+    },
+  };
+}
+
+export default async function HotArticlePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const numId = parseInt(id);
+
+  const [settings, navigation, sidebarTags] = await Promise.all([
+    getSettings(),
+    getNavigation(),
+    getHotTags(8)
+  ]);
+  
+  let article: any = null;
+  let userPost: any = null;
+
+  // 修复：添加try-catch防止查询失败
+  try {
+    if (numId > 100000) {
+      userPost = await prisma.userpost.findUnique({
+        where: { id: numId - 100000 },
+        select: {
+          id: true,
+          title: true,
+          content: true,
+          coverImage: true,
+          source: true,
+          sourceUrl: true,
+          author: true,
+          createdAt: true,
+          viewCount: true,
+          summary: true,
+          tags: true,
+        }
+      });
+    } else {
+      article = await prisma.hotarticle.findUnique({
+        where: { id: numId },
+        select: {
+          id: true,
+          title: true,
+          content: true,
+          coverImage: true,
+          source: true,
+          sourceUrl: true,
+          author: true,
+          createdAt: true,
+          publishedAt: true,
+          viewCount: true,
+          summary: true,
+          tags: true,
+        }
+      });
+    }
+  } catch (e) {
+    console.error('查询文章详情失败:', e);
+  }
+
+  if (!article && !userPost) {
+    notFound();
+  }
+
+  const displayArticle = article || {
+    ...userPost,
+    id: 100000 + userPost.id,
+    publishedAt: userPost.createdAt,
+  };
+
+  // 修复：安全地获取relatedPosts
+  let relatedPosts: any[] = [];
+  try {
+    const hotArticles = await prisma.hotarticle.findMany({
+      where: { 
+        id: { not: article?.id || 0 },
+        status: 'published'
+      },
+      select: { id: true, title: true, publishedAt: true, createdAt: true },
+      orderBy: { publishedAt: 'desc' },
+      take: 20
+    });
+
+    const userPosts = await prisma.userpost.findMany({
+      where: { id: { not: userPost?.id ? userPost.id - 100000 : 0 } },
+      select: { id: true, title: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+      take: 20
+    });
+
+    relatedPosts = [
+      ...hotArticles.map(p => ({ ...p, id: p.id })),
+      ...userPosts.map(p => ({ 
+        ...p, 
+        id: 100000 + p.id,
+        title: p.title,
+        publishedAt: p.createdAt,
+        createdAt: p.createdAt
+      }))
+    ].sort((a, b) => {
+      return new Date(b.publishedAt || b.createdAt).getTime() - new Date(a.publishedAt || a.createdAt).getTime();
+    }).slice(0, 20);
+  } catch (e) {
+    console.error('获取相关文章失败:', e);
+  }
+
+  // 修复：安全地格式化日期
+  let formattedDate = '';
+  try {
+    formattedDate = displayArticle.publishedAt 
+      ? new Date(displayArticle.publishedAt).toLocaleString('zh-CN', { dateStyle: 'long', timeStyle: 'short' })
+      : displayArticle.createdAt 
+        ? new Date(displayArticle.createdAt).toLocaleString('zh-CN', { dateStyle: 'long', timeStyle: 'short' })
+        : '';
+  } catch (e) {
+    console.error('格式化日期失败:', e);
+  }
+
+  // 修复：安全地解析tags
+  let tags: string[] = [];
+  try {
+    if (displayArticle.tags) {
+      const parsed = JSON.parse(displayArticle.tags);
+      if (Array.isArray(parsed)) tags = parsed;
+    }
+  } catch (e) {
+    console.error('解析tags失败:', e);
+  }
+
+  // 修复：安全地获取所有标签
+  let uniqueTags = new Set<string>();
+  try {
+    const allTags = await prisma.hotarticle.findMany({
+      select: { tags: true },
+      where: { tags: { not: null } },
+      orderBy: { createdAt: 'desc' },
+      take: 100
+    });
+
+    allTags.forEach((article: any) => {
+      try {
+        if (article.tags) {
+          const parsed = JSON.parse(article.tags);
+          if (Array.isArray(parsed)) {
+            parsed.forEach((t: string) => uniqueTags.add(t));
+          }
+        }
+      } catch (e) {}
+    });
+  } catch (e) {
+    console.error('获取标签失败:', e);
+  }
+
+  // Fallback: If we don't have enough dynamic tags, add some static popular AI tags
+  const defaultTags = ["OpenAI", "ChatGPT", "DeepSeek", "Claude", "Gemini", "Nvidia", "马斯克", "Sam Altman", "LLM", "Agent", "机器人", "自动驾驶", "AI绘画", "Sora"];
+  defaultTags.forEach(t => {
+    if (!uniqueTags.has(t)) {
+      uniqueTags.add(t);
+    }
+  });
+
+  const headerContent = (
+    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+        <div className="w-full max-w-[320px] ml-auto lg:w-auto lg:max-w-none lg:ml-0 lg:col-start-10 lg:col-span-3 pointer-events-auto">
+            <ModernSearch placeholder="Search..." />
+        </div>
+    </div>
+  );
+
+  return (
+    <ModernLayout 
+       navigation={navigation} 
+       settings={settings} 
+       headerContent={headerContent}
+    >
+      <div className="min-h-screen bg-black">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8">
+          <Link 
+            href="/hot"
+            className="inline-flex items-center gap-2 text-gray-400 hover:text-purple-400 transition-colors mb-8"
+          >
+            <ArrowLeft size={20} />
+            返回热点列表
+          </Link>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Main Content */}
+            <article className="lg:col-span-8">
+              <div className="bg-gray-900/80 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden">
+                {/* Cover Image */}
+                {displayArticle.coverImage && (
+                  <div className="relative aspect-video w-full overflow-hidden">
+                    <img
+                      src={displayArticle.coverImage}
+                      alt={displayArticle.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent" />
+                  </div>
+                )}
+
+                {/* Article Header */}
+                <div className="p-8">
+                  <h1 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    {displayArticle.title}
+                  </h1>
+
+                  <div className="flex flex-wrap items-center gap-6 text-sm text-gray-400 mb-8">
+                    <div className="flex items-center gap-2">
+                      <Calendar size={16} />
+                      <time>{formattedDate}</time>
+                    </div>
+                    
+                    {displayArticle.source && (
+                      <div className="flex items-center gap-2">
+                        <Globe size={16} />
+                        {displayArticle.sourceUrl ? (
+                          <a 
+                            href={displayArticle.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 text-blue-400 hover:text-blue-300 transition-colors"
+                          >
+                            {displayArticle.source}
+                            <ExternalLink size={14} />
+                          </a>
+                        ) : (
+                          <span>{displayArticle.source}</span>
+                        )}
+                      </div>
+                    )}
+
+                    {displayArticle.author && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-gray-500">作者:</span>
+                        <span>{displayArticle.author}</span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">阅读:</span>
+                      <ViewCount id={displayArticle.id} type="hotarticle" />
+                    </div>
+
+                    <ReadAloudButton 
+                      content={displayArticle.content || ''} 
+                      title={displayArticle.title}
+                    />
+                  </div>
+
+                  {/* Tags */}
+                  {tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-8">
+                      {tags.map((tag, i) => (
+                        <Link
+                          key={i}
+                          href={`/tags/${encodeURIComponent(tag)}`}
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 text-sm border border-purple-500/20 hover:bg-purple-500/20 transition-colors"
+                        >
+                          <Tag size={14} />
+                          {tag}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Summary */}
+                  {displayArticle.summary && (
+                    <div className="p-6 bg-blue-500/10 border-l-4 border-blue-500 rounded-r-lg mb-8">
+                      <p className="text-blue-200 italic leading-relaxed">
+                        {displayArticle.summary}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Article Content */}
+                  <div className="prose prose-invert prose-lg max-w-none">
+                    <div 
+                      className="text-gray-300 leading-relaxed space-y-4"
+                      dangerouslySetInnerHTML={{ 
+                        __html: sanitizeHtml(displayArticle.content) 
+                      }} 
+                    />
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            {/* Sidebar */}
+            <aside className="lg:col-span-4 space-y-6">
+              {/* Related Articles */}
+              <div className="bg-gray-900/80 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/10">
+                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                    <ExternalLink size={18} className="text-purple-400" />
+                    相关文章
+                  </h3>
+                </div>
+                <div className="p-6 space-y-4">
+                  {relatedPosts.length > 0 ? (
+                    relatedPosts.map((post: any) => {
+                      const date = post.publishedAt 
+                        ? new Date(post.publishedAt).toLocaleDateString('zh-CN')
+                        : new Date(post.createdAt).toLocaleDateString('zh-CN');
+                      return (
+                        <Link
+                          key={post.id}
+                          href={`/hot/${post.id}`}
+                          className="block group"
+                        >
+                          <h4 className="text-gray-300 group-hover:text-purple-400 transition-colors font-medium mb-2 line-clamp-2 text-lg">
+                            {post.title}
+                          </h4>
+                          <time className="text-sm text-gray-500 block">
+                            {date}
+                          </time>
+                        </Link>
+                      );
+                    })
+                  ) : (
+                    <p className="text-gray-500">暂无相关文章</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Tags Cloud */}
+              {uniqueTags.size > 0 && (
+                <div className="bg-gray-900/80 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden">
+                  <div className="px-6 py-4 border-b border-white/10">
+                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                      <Tag size={18} className="text-blue-400" />
+                      热门标签
+                    </h3>
+                  </div>
+                  <div className="p-6 flex flex-wrap gap-2">
+                    {Array.from(uniqueTags).map((tag, i) => (
+                      <Link 
+                        key={i} 
+                        href={`/tags/${encodeURIComponent(tag)}`}
+                        className={`px-3 py-1 border rounded-full text-sm transition-all hover:bg-purple-500/20 hover:text-purple-400 hover:border-purple-500/50 ${
+                          tags.includes(tag)
+                          ? 'bg-purple-500/20 text-purple-400 border-purple-500/50'
+                          : 'bg-white/5 border-white/10 text-gray-300'
+                        }`}
+                      >
+                        {tag}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </aside>
+          </div>
+        </div>
+      </div>
+    </ModernLayout>
+  );
+}

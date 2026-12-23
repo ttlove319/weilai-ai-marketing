@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "article-card": "../../components/article-card/index"
+  },
+  "navigationStyle": "custom"
+}

@@ -1,0 +1,53 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/articles/index",
+    "pages/chat/index",
+    "pages/single/index",
+    "pages/profile/index",
+    "pages/post/index",
+    "pages/editor/index",
+    "pages/gallery-editor/index"
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "window": {
+    "backgroundColor": "#02040a",
+    "backgroundColorTop": "#02040a",
+    "backgroundColorBottom": "#02040a",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#02040a",
+    "navigationBarTitleText": "Neural Sync",
+    "navigationBarTextStyle": "white",
+    "navigationStyle": "custom"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#9ca3af",
+    "selectedColor": "#6366f1",
+    "backgroundColor": "#0f1218",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/icons/home.png",
+        "selectedIconPath": "assets/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/chat/index",
+        "text": "AI 对话",
+        "iconPath": "assets/icons/chat.png",
+        "selectedIconPath": "assets/icons/chat-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/icons/user.png",
+        "selectedIconPath": "assets/icons/user-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "requiredBackgroundModes": ["audio"],
+  "sitemapLocation": "sitemap.json"
+}

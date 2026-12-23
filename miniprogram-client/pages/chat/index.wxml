@@ -1,0 +1,10 @@
+<ai-chat-view
+  messages="{{messages}}" inputText="{{inputText}}" isLoading="{{isLoading}}"
+  scrollToView="{{scrollToView}}" scrollTop="{{scrollTop}}"
+  currentSuggestions="{{currentSuggestions}}" quickActions="{{quickActions}}"
+  assistantPortrait="{{assistantPortrait}}" statusBarHeight="{{statusBarHeight}}"
+  navRightMargin="{{navRightMargin}}" menuButtonHeight="{{menuButtonHeight}}"
+  bind:clear="clearHistory" bind:refresh="changeSuggestions" bind:input="onInput"
+  bind:send="onSharedSend" bind:suggestion="onSharedSuggestion" bind:quick="onSharedQuick"
+  bind:tts="onSharedTts" bind:publish="onSharedPublish"
+/>

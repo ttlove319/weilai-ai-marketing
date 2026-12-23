@@ -1,0 +1,267 @@
+<view class="container">
+  <!-- Nebula Glows -->
+  <view class="nebula-glow glow-1"></view>
+  <view class="nebula-glow glow-2"></view>
+
+  <!-- Header Info -->
+  <view class="header" style="padding-top: {{paddingTop}}px;">
+    <view class="mockup-avatar" bindtap="openProfileEditor">
+       <image 
+         src="{{avatarLoadFailed ? '/assets/default-avatar.webp' : (userInfo.avatar || '/assets/default-avatar.webp')}}" 
+         mode="aspectFill" 
+         class="avatar-img"
+         binderror="onAvatarError"
+       />
+    </view>
+    
+    <view class="user-info">
+      <text class="mockup-username">{{userInfo.nickname || userInfo.username || '系统用户'}}</text>
+      <text class="user-role">{{userInfo.role ? 'Role: ' + userInfo.role : 'Active Node v4.2'}}</text>
+    </view>
+
+    <view class="header-action">
+      <view wx:if="{{isLoading}}" class="loading-box"></view>
+      <view wx:elif="{{isLoggedIn}}" class="settings-btn" bindtap="handleSettings">
+        <text class="fas fa-cog">⚙️</text>
+      </view>
+      <view wx:else class="login-btn" bindtap="handleWechatLogin">
+        <text class="login-text">一键登录</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showProfileEditor}}" class="profile-editor-mask" catchtouchmove="stopPropagation" bindtap="closeProfileEditor">
+    <view class="profile-editor" catchtap="stopPropagation">
+      <text class="profile-editor-title">完善会员资料</text>
+      <text class="profile-editor-tip">选择微信头像并填写昵称，资料会同步到后台会员列表</text>
+      <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image src="{{profileAvatar || '/assets/default-avatar.webp'}}" mode="aspectFill" />
+        <text>选择头像</text>
+      </button>
+      <input class="nickname-input" type="nickname" value="{{profileNickname}}" bindinput="onProfileNicknameInput" placeholder="请输入微信昵称" maxlength="24" />
+      <view class="profile-editor-actions">
+        <button class="profile-cancel" bindtap="closeProfileEditor" disabled="{{profileSaving}}">稍后完善</button>
+        <button class="profile-save" bindtap="saveWechatProfile" loading="{{profileSaving}}" disabled="{{profileSaving}}">保存资料</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Points Bar -->
+  <view class="points-section">
+    <view class="mockup-points-bar">
+      <view class="points-info">
+        <view class="points-dot"></view>
+        <text class="points-text">{{userInfo.points || 0}} NEURAL PTS</text>
+      </view>
+      <view class="mockup-share-btn" bindtap="handleLogin">
+        <text>同步奖励</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Card Deck -->
+  <view 
+    class="fanned-deck-container"
+    bindtouchstart="onTouchStart"
+    bindtouchend="onTouchEnd"
+  >
+    <block wx:for="{{activeCardIds}}" wx:key="*this">
+      <view 
+        class="card-layer-v-final {{index === activeIndex ? 'active' : ''}}"
+        style="z-index: {{100 - (index - activeIndex + activeCardIds.length) % activeCardIds.length}}; transform: translateX({{((index - activeIndex + activeCardIds.length) % activeCardIds.length) * 24}}rpx) rotateY({{((index - activeIndex + activeCardIds.length) % activeCardIds.length) * -7}}deg) rotateZ({{((index - activeIndex + activeCardIds.length) % activeCardIds.length) * 4}}deg) scale({{1 - ((index - activeIndex + activeCardIds.length) % activeCardIds.length) * 0.035}}); opacity: {{index === activeIndex ? 1 : (Math.max(0.46, 1 - ((index - activeIndex + activeCardIds.length) % activeCardIds.length) * 0.1))}}"
+      >
+        
+        <!-- Background Gradients per Card Type -->
+        <view class="card-bg {{item === 'recent_history' ? 'bg-pink' : item === 'gallery_create' ? 'bg-gallery' : item === 'post_mgmt' ? 'bg-green' : item === 'service_center' ? 'bg-purple' : item === 'data_insight' ? 'bg-blue' : item === 'member_mgmt' ? 'bg-dark' : 'bg-red'}}"></view>
+
+        <!-- Recent History -->
+        <view wx:if="{{item === 'recent_history'}}" class="card-content">
+          <view class="card-header">
+            <text class="card-title">最近记录</text>
+            <view class="header-line"></view>
+          </view>
+          <scroll-view scroll-y class="card-list">
+            <block wx:for="{{recentHistory}}" wx:key="id" wx:for-item="historyItem">
+               <view class="deck-item-v9" bindtap="onArticleTap" data-article="{{historyItem}}">
+                 <text class="item-title">{{historyItem.title}}</text>
+                 <view class="item-meta">
+                   <text class="meta-tag">Node: {{historyItem.id}}</text>
+                   <text class="meta-author">{{historyItem.author}}</text>
+                 </view>
+               </view>
+            </block>
+          </scroll-view>
+        </view>
+
+        <!-- Create Gallery Story (admin only) -->
+        <view wx:if="{{item === 'gallery_create' && managementAccess.gallery_create}}" class="card-content gallery-create-card">
+          <view class="card-header">
+            <text class="card-title">新增图文动态</text>
+            <view class="header-line"></view>
+          </view>
+          <view class="gallery-create-body">
+            <view class="gallery-create-icon">✦</view>
+            <text class="gallery-create-heading">发布服务、案例与业务洞察</text>
+            <text class="gallery-create-copy">支持 AI 创作、双端配图、关键词、排序、显示与首页轮播置顶。</text>
+            <button class="gallery-create-button" bindtap="handleCreateGallery">开始创作</button>
+          </view>
+          <view class="footer-note">Admin Content Studio</view>
+        </view>
+
+        <!-- Post Management -->
+        <view wx:if="{{item === 'post_mgmt' && managementAccess.post_mgmt}}" class="card-content">
+           <view class="card-header-row">
+            <view class="spacer"></view>
+            <view class="card-header-center">
+                <text class="card-title">文章管理</text>
+                <view class="header-line"></view>
+            </view>
+            <view class="add-btn" bindtap="handleCreatePost">
+                <text>+</text>
+            </view>
+          </view>
+          <scroll-view scroll-y class="card-list">
+             <view wx:if="{{!isLoggedIn}}" class="empty-state">
+               <text class="fas fa-lock empty-icon">🔒</text>
+               <text class="empty-text">请先登录以管理文章</text>
+               <view class="login-pill" bindtap="handleLogin">立即登录</view>
+             </view>
+             <block wx:else>
+                <view wx:for="{{myArticles}}" wx:key="id" class="deck-item-v9 row-layout">
+                   <view class="item-left">
+                       <view class="title-row">
+                           <view wx:if="{{item.isTop}}" class="top-tag">TOP</view>
+                           <text class="item-title-sm">{{item.title}}</text>
+                       </view>
+                       <view class="meta-row">
+                           <view class="status-tag {{item.status === 'published' ? 'published' : 'pending'}}">
+                               {{item.status === 'published' ? '已发布' : '审核中'}}
+                           </view>
+                           <text class="date-text">{{item.createdAt}}</text>
+                       </view>
+                   </view>
+                   <view class="item-actions">
+                       <view class="action-circle blue"><text>✎</text></view>
+                       <view class="action-circle yellow"><text>📌</text></view>
+                       <view class="action-circle red"><text>🗑</text></view>
+                   </view>
+                </view>
+             </block>
+          </scroll-view>
+        </view>
+
+        <!-- Service Center -->
+        <view wx:if="{{item === 'service_center'}}" class="card-content">
+           <view class="card-header">
+            <text class="card-title">服务中心</text>
+            <view class="header-line"></view>
+          </view>
+          <view class="card-list-static">
+             <block wx:for="{{dailyItems}}" wx:key="name">
+               <view class="deck-item-v9 row-layout" bindtap="handleServiceClick" data-name="{{item.name}}">
+                 <view class="item-left-icon">
+                    <view class="icon-box">
+                        <text>{{item.icon}}</text> <!-- Should be icon font -->
+                    </view>
+                    <text class="item-name">{{item.name}}</text>
+                 </view>
+                 <text class="arrow-right">></text>
+               </view>
+             </block>
+          </view>
+        </view>
+
+        <!-- Data Insight -->
+        <view wx:if="{{item === 'data_insight' && managementAccess.data_insight}}" class="card-content">
+           <view class="card-header">
+            <text class="card-title">数据洞察</text>
+            <view class="header-line"></view>
+          </view>
+          <view class="insight-grid">
+             <view class="deck-item-v9 col-layout">
+                <text class="insight-label">今日阅读</text>
+                <view class="insight-row">
+                    <text class="insight-val">{{stats.todayRead}}</text>
+                    <text class="insight-unit">Min</text>
+                </view>
+             </view>
+             <view class="deck-item-v9 col-layout">
+                <text class="insight-label">我的收藏</text>
+                <view class="insight-row">
+                    <text class="insight-val">{{stats.totalCreated}}</text>
+                    <text class="insight-unit">Pcs</text>
+                </view>
+             </view>
+              <view class="deck-item-v9 col-layout">
+                <text class="insight-label">全网排名</text>
+                <text class="insight-val">{{stats.rank}}</text>
+             </view>
+              <view class="deck-item-v9 col-layout">
+                <text class="insight-label">能量等级</text>
+                <text class="insight-val">{{stats.level}}</text>
+             </view>
+          </view>
+          <view class="footer-note">Realtime Node Syncing...</view>
+        </view>
+
+        <!-- Member Management -->
+        <view wx:if="{{item === 'member_mgmt' && managementAccess.member_mgmt}}" class="card-content">
+           <view class="card-header">
+            <text class="card-title">会员管理</text>
+            <view class="header-line-yellow"></view>
+          </view>
+          <view class="card-list-static">
+             <block wx:for="{{adminItems}}" wx:key="name">
+               <view class="deck-item-v9 row-layout">
+                 <view class="item-left-icon">
+                    <view class="icon-box">
+                        <text>{{item.icon}}</text>
+                    </view>
+                    <text class="item-name">{{item.name}}</text>
+                 </view>
+                 <text class="arrow-right">></text>
+               </view>
+             </block>
+          </view>
+           <view class="footer-note-yellow">Admin Privileges Active</view>
+        </view>
+        
+        <!-- Post Audit -->
+        <view wx:if="{{item === 'post_audit' && managementAccess.post_audit}}" class="card-content">
+           <view class="card-header">
+            <text class="card-title">文章审核</text>
+            <view class="header-line-orange"></view>
+          </view>
+          <view class="card-list-static">
+             <block wx:for="{{auditItems}}" wx:key="name">
+               <view class="deck-item-v9 row-layout">
+                 <view class="item-left-icon">
+                    <view class="icon-box">
+                        <text>{{item.icon}}</text>
+                    </view>
+                    <text class="item-name">{{item.name}}</text>
+                 </view>
+                 <view class="item-right">
+                     <view class="count-badge" wx:if="{{item.count}}">{{item.count}}</view>
+                     <text class="arrow-right">></text>
+                 </view>
+               </view>
+             </block>
+          </view>
+          <view class="footer-note">Content Safety System</view>
+        </view>
+
+      </view>
+    </block>
+  </view>
+
+  <!-- Navigation Dots -->
+  <view class="nav-indicator-container">
+     <view class="nav-dots-row">
+       <block wx:for="{{activeCardIds}}" wx:key="*this">
+         <view class="nav-pill {{index === activeIndex ? 'active' : ''}}" bindtap="setActiveIndex" data-index="{{index}}"></view>
+       </block>
+     </view>
+  </view>
+
+</view>

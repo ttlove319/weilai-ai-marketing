@@ -1,0 +1,11 @@
+{
+  "usingComponents": {},
+  "navigationStyle": "custom",
+  "enableShareAppMessage": true,
+  "enableShareTimeline": true,
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#02040a",
+  "backgroundColorTop": "#02040a",
+  "backgroundColorBottom": "#02040a",
+  "backgroundTextStyle": "light"
+}

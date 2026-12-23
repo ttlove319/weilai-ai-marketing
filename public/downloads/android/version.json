@@ -1,0 +1,9 @@
+{
+              "versionCode": 119,
+              "versionName": "1.3.114",
+              "apkPath": "/downloads/android/smart-marketing-latest.apk",
+              "releaseNotes": ["发布页播客改为正文下方滚动；默认关闭，手动生成并可试听与重新生成；时长最少约2分钟"],
+              "forceUpdate": false,
+              "sha256": "0857231b46ab89b7cc703c0320c8e80a15dcd7659803b0f2d1419328af468be0",
+              "publishedAt": "2026-12-10T10:24:31.031933700+08:00"
+            }

@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/articles/index",
+    "pages/post/index"
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "requiredBackgroundModes": ["audio"],
+  "window": {
+    "backgroundColor": "#02040a",
+    "backgroundColorTop": "#02040a",
+    "backgroundColorBottom": "#02040a",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#02040a",
+    "navigationBarTitleText": "未来已来",
+    "navigationBarTextStyle": "white",
+    "navigationStyle": "custom"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

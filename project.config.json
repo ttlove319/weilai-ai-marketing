@@ -1,0 +1,21 @@
+{
+  "miniprogramRoot": "miniprogram-client/",
+  "projectname": "weilai-miniprogram-local",
+  "description": "未来网小程序本地调试入口",
+  "appid": "wx19ce005cb8604abc",
+  "compileType": "miniprogram",
+  "libVersion": "3.17.3",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "compileHotReLoad": true,
+    "useApiHook": true,
+    "useIsolateContext": true,
+    "minifyWXSS": true,
+    "minifyWXML": true
+  },
+  "condition": {}
+}

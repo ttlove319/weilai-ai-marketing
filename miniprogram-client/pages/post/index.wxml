@@ -1,0 +1,36 @@
+<view class="container">
+  <!-- Back Button (Custom Navigation) -->
+  <view wx:if="{{!isChatOverlayOpen}}" class="nav-back" bindtap="goBack" style="top: {{navBackTop}}px">
+    <text class="back-symbol">‹</text>
+  </view>
+
+  <swiper 
+    class="article-swiper" 
+    vertical="{{true}}" 
+    disable-touch="{{isChatOverlayOpen}}"
+    current="{{currentSwiperIndex}}" 
+    bindchange="onSwiperChange"
+    duration="300"
+  >
+    <block wx:for="{{articles}}" wx:key="id">
+      <swiper-item>
+        <view class="card-wrapper">
+            <block wx:if="{{!item.loading}}">
+                <article-card 
+                  article="{{item}}" 
+                  isActive="{{index === currentSwiperIndex}}" 
+                  bind:prev="handlePrev"
+                  bind:next="handleNext"
+                  bind:chatoverlaychange="handleChatOverlayChange"
+                />
+            </block>
+            <block wx:else>
+                <view class="loading-state">
+                    <view class="spinner"></view>
+                </view>
+            </block>
+        </view>
+      </swiper-item>
+    </block>
+  </swiper>
+</view>

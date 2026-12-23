@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "article-card": "../../components/article-card/index"
+  },
+  "navigationStyle": "custom",
+  "disableScroll": true,
+  "enableShareAppMessage": true,
+  "enableShareTimeline": true
+}

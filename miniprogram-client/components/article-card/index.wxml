@@ -1,0 +1,228 @@
+<view 
+  class="card-container"
+  bindtouchstart="onContainerTouchStart"
+  bindtouchend="onContainerTouchEnd"
+>
+  <scroll-view scroll-y="{{false}}" class="detail-overview" enhanced="{{true}}" show-scrollbar="{{false}}">
+
+  <!-- Player Section -->
+  <view class="player-section" bindtap="restoreInfo">
+    <!-- Error Toast -->
+    <view wx:if="{{errorMsg}}" class="error-toast">
+      <view class="error-content">
+        <icon type="warn" size="14" color="#fff" />
+        <text>{{errorMsg}}</text>
+      </view>
+      <view class="close-btn" catchtap="clearError">
+        <icon type="cancel" size="14" color="#fff" />
+      </view>
+    </view>
+
+    <view class="artwork-frame">
+      <image wx:if="{{article.cover}}" src="{{article.cover}}" mode="widthFix" webp="{{true}}" class="artwork-image" binderror="onImageError" />
+      <image wx:else src="/assets/placeholder.png" mode="widthFix" class="artwork-image" />
+    </view>
+  </view>
+
+  <view class="overview-bottom-space"></view>
+  </scroll-view>
+
+  <view
+    class="feature-area {{isImageFocus ? 'image-focus-hidden' : ''}} {{isFeatureDragging ? 'is-dragging' : ''}} {{isExpanded ? 'reading-expanded' : ''}}"
+    style="{{featureDragStyle}}"
+    catchtouchstart="handleFeatureTouchStart"
+    catchtouchmove="handleFeatureTouchMove"
+    catchtouchend="handleFeatureTouchEnd"
+    catchtouchcancel="handleFeatureTouchEnd"
+  >
+    <view class="article-heading">
+      <view class="title">{{article.title}}</view>
+      <view wx:if="{{article.summary}}" class="article-summary">
+        <text class="article-summary-marquee">{{article.summary}}</text>
+      </view>
+      <view class="meta">
+        <view class="meta-item">
+          <image src="/assets/icons/pencil.svg" class="icon-xs" />
+          <text>{{article.author}}</text>
+        </view>
+        <view class="meta-item">
+          <image src="/assets/icons/eye.svg" class="icon-xs" />
+          <text>{{article.views || 0}}</text>
+        </view>
+        <view wx:if="{{article.date}}" class="meta-item meta-date">
+          <text>{{article.date}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="audio-player-card">
+      <view class="audio-main-row">
+        <view class="player-side-action" catchtouchstart="stopControlTouch" catchtouchend="openAiChat" aria-label="AI 对话">
+          <image src="/assets/icons/detail-chat-line.svg" class="player-side-icon" mode="aspectFit" />
+        </view>
+        <view
+          class="audio-play-ring {{isPlaying ? 'is-rotating' : ''}}"
+          catchtouchstart="handlePlayTouchStart"
+          catchtouchend="handlePlayTouchEnd"
+          catchtouchcancel="handlePlayTouchCancel"
+        >
+          <view class="audio-play-core">
+            <view wx:if="{{isLoading}}" class="spinner-blue"></view>
+            <image wx:else src="{{isPlaying ? '/assets/icons/pause.svg' : '/assets/icons/play.svg'}}" class="audio-play-icon" />
+          </view>
+        </view>
+        <view class="player-side-action" catchtouchstart="stopControlTouch" catchtouchend="openContact" aria-label="联系我">
+          <image src="/assets/icons/detail-contact-line.svg" class="player-side-icon" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="audio-progress-row">
+        <text>{{duration > 0 ? utils.formatTime(progress) : '00:00'}}</text>
+        <view class="audio-progress-track" catchtap="seekAudio">
+          <view class="audio-progress-fill" style="width: {{duration > 0 ? (progress / duration) * 100 : 0}}%"></view>
+        </view>
+        <text>{{duration > 0 ? utils.formatTime(duration) : '00:00'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Reading Panel -->
+  <view 
+    class="reading-panel {{isExpanded ? 'expanded' : 'collapsed'}} {{isImageFocus ? 'image-focus-hidden' : ''}} {{isFeatureDragging ? 'is-dragging' : ''}} {{isReadingDragging ? 'is-reading-dragging' : ''}}"
+    style="{{isFeatureDragging ? panelDragStyle : readingDragStyle}}"
+  >
+    <view
+      class="drag-handle"
+      catchtap="toggleExpand"
+      catchtouchstart="handleTouchStart"
+      catchtouchmove="handleTouchMove"
+      catchtouchend="handleTouchEnd"
+      catchtouchcancel="handleTouchEnd"
+    >
+      <view class="handle-bar {{isExpanded ? 'active' : ''}}"></view>
+    </view>
+
+    <scroll-view 
+      scroll-y="{{isExpanded}}"
+      class="content-scroll"
+      bindscroll="onContentScroll"
+      enhanced="{{true}}"
+      enable-flex="{{true}}"
+      show-scrollbar="{{false}}"
+      bounces="{{true}}"
+    >
+      <view class="content-header">
+        <view class="reading-label">
+          <text>文章正文</text>
+          <text wx:if="{{isExpanded}}" class="reading-mode-tag">沉浸阅读</text>
+        </view>
+      </view>
+
+      <view class="article-content {{isExpanded ? 'expanded-text' : 'collapsed-text'}}">
+        <rich-text nodes="{{formattedContent || article.content}}"></rich-text>
+        <view wx:if="{{showContactCta && isExpanded}}" class="article-contact-cta" catchtouchstart="stopControlTouch" catchtouchend="openContact" aria-label="联系我们">
+          <view class="article-contact-icon">
+            <image src="/assets/icons/detail-contact-line.svg" mode="aspectFit" />
+          </view>
+          <view class="article-contact-copy">
+            <text class="article-contact-title">联系我们</text>
+            <text class="article-contact-subtitle">技术开发 · 网站 · 小程序 · AI 应用</text>
+          </view>
+          <text class="article-contact-arrow">›</text>
+        </view>
+        <view class="end-hint">
+          <text>{{isExpanded ? 'End of Article' : '上滑进入沉浸阅读模式'}}</text>
+        </view>
+        <view wx:if="{{isExpanded}}" class="content-safe-bottom"></view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{!isExpanded}}" class="swipe-hint">
+      <view class="bounce-icon">
+        <image src="/assets/icons/chevron-up.svg" class="icon-xs" />
+      </view>
+    </view>
+  </view>
+
+  <!-- In-page AI Chat -->
+  <view class="detail-ai-mask {{showAiChat ? 'open' : ''}}">
+    <ai-chat-view
+      floating="{{true}}" messages="{{detailChatMessages}}" inputText="{{detailChatInput}}"
+      isLoading="{{detailChatLoading}}" scrollToView="{{detailChatScrollId}}"
+      currentSuggestions="{{detailChatSuggestions}}" quickActions="{{detailChatQuickActions}}"
+      assistantPortrait="{{detailChatPortrait}}" statusBarHeight="{{chatStatusBarHeight}}"
+      navRightMargin="{{chatNavRightMargin}}" menuButtonHeight="{{chatMenuButtonHeight}}"
+      menuButtonTop="{{chatMenuButtonTop}}" bind:close="closeAiChat"
+      bind:input="onDetailChatInput" bind:send="sendDetailChatMessage"
+      bind:refresh="changeDetailSuggestions" bind:suggestion="sendDetailSuggestion"
+      bind:quick="fillDetailQuickPrompt" bind:tts="playDetailChatTts"
+      bind:publish="publishDetailChatContent"
+    />
+  </view>
+
+  <!-- Contact QR Overlay -->
+  <view class="contact-qr-mask {{showContactQr ? 'open' : ''}}">
+    <view class="contact-qr-card">
+      <view class="contact-qr-close" catchtouchend="closeContactQr" aria-label="关闭二维码">×</view>
+      <image class="contact-qr-image" src="{{contactQrUrl}}" mode="aspectFit" show-menu-by-longpress="{{true}}" catchtap="previewContactQr" />
+      <view class="contact-qr-tip">截图保存，微信扫一扫加我微信</view>
+    </view>
+  </view>
+
+  <!-- Settings Modal -->
+  <view wx:if="{{showSettings}}" class="settings-modal" catchtap="closeSettings">
+    <view class="settings-card" catchtap="stopPropagation">
+      <view class="settings-header">
+        <text>播放设置</text>
+        <view class="close-icon" catchtap="closeSettings">
+          <image src="/assets/icons/close.svg" class="icon-xs" />
+        </view>
+      </view>
+
+      <!-- Speed -->
+      <view class="setting-group">
+        <text class="label">播放速度</text>
+        <view class="options-row">
+          <view 
+            wx:for="{{[0.8, 1.0, 1.25, 1.5]}}" 
+            wx:key="*this"
+            class="option-btn {{userSpeed === item ? 'active' : ''}}"
+            data-value="{{item}}"
+            catchtap="setSpeed"
+          >{{item}}x</view>
+        </view>
+      </view>
+
+      <!-- Mode -->
+      <view class="setting-group">
+        <text class="label">生成模式</text>
+        <view class="options-row">
+          <view 
+            wx:for="{{modes}}" 
+            wx:key="value"
+            class="option-btn {{generationMode === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}"
+            catchtap="setMode"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{generationMode === 'prompt'}}" class="setting-group">
+        <text class="label">Prompt 文本</text>
+        <textarea 
+          class="settings-input" 
+          value="{{promptText}}" 
+          bindinput="onPromptInput"
+          placeholder="不填则默认使用文章内容作为生成依据" 
+        />
+      </view>
+    </view>
+  </view>
+</view>
+<wxs module="utils">
+  module.exports.formatTime = function(sec) {
+    var s = Math.floor(sec);
+    var m = Math.floor(s / 60);
+    s = s % 60;
+    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+  }
+</wxs>

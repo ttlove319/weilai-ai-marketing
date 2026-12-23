@@ -1,0 +1,18 @@
+{
+  "siteName": "My AI Portfolio",
+  "siteUrl": "https://example.com",
+  "siteDescription": "An immersive AI portfolio powered by code and voice interaction.",
+  "siteKeywords": "AI, Portfolio, Next.js, React, Voice Interaction",
+  "author": "My Name",
+  "icp": "鲁ICP备2024094268号-2",
+  "footerText": "© 2024 My AI Portfolio. All rights reserved.",
+  "ogImage": "/og-image.jpg",
+  "doubao": {
+    "useMock": false,
+    "apiKey": "",
+    "wsUrl": "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel",
+    "voiceId": "zh_female_vv_uranus_bigtts",
+    "appId": "",
+    "apiSecret": ""
+  }
+}

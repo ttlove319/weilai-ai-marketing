@@ -1,0 +1,3 @@
+ALTER TABLE `banner`
+  ADD COLUMN `animationDuration` INTEGER NOT NULL DEFAULT 6,
+  ADD COLUMN `playSound` BOOLEAN NOT NULL DEFAULT false;

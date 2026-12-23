@@ -1,0 +1,5 @@
+{
+  "name": "OrbAI Chat Companion",
+  "description": "An interactive AI chat companion featuring a fluid, emotion-aware robotic orb avatar inspired by KKClaw.",
+  "requestFramePermissions": ["microphone"]
+}

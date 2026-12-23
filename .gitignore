@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# build output
+.next/
+out/
+dist/
+*.tsbuildinfo
+target/
+
+# environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# databases and dumps
+*.db
+*.sqlite
+*.sql.gz
+database/
+
+# logs and runtime
+logs/
+*.log
+install.lock
+
+# backups and temp files
+*.bak
+*.bak.*
+*.before-*
+_bak_*/
+_tmp_*/
+work/
+tmp_*
+
+# uploads generated at runtime
+public/uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db

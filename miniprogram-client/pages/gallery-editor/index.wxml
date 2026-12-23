@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="hero">
+    <text class="eyebrow">ADMIN CONTENT STUDIO</text>
+    <text class="title">新增图文动态</text>
+    <text class="subtitle">发布后同步用于网站与小程序内容展示</text>
+  </view>
+
+  <scroll-view scroll-y class="form-scroll">
+    <view class="panel ai-panel">
+      <text class="label">AI 创作主题</text>
+      <textarea class="textarea compact" value="{{topic}}" data-field="topic" bindinput="input" placeholder="例如：企业私有知识库如何提升客服效率" maxlength="500"/>
+      <button class="ai-button" bindtap="generateBase" loading="{{generating}}" disabled="{{generating}}">✦ {{generating ? '生成中' : '自动生成标题、摘要与关键词'}}</button>
+    </view>
+
+    <view class="panel">
+      <view class="field"><text class="label">标题 *</text><input class="input" value="{{title}}" data-field="title" bindinput="input" placeholder="8–16 个汉字更易阅读" maxlength="200"/></view>
+      <view class="field"><text class="label">摘要 *</text><textarea class="textarea" value="{{description}}" data-field="description" bindinput="input" placeholder="首页展示和详情页摘要" maxlength="3000"/></view>
+      <view class="field">
+        <view class="label-row"><text class="label">文章详细内容</text><button class="mini-ai" bindtap="generateContent" loading="{{generatingContent}}" disabled="{{generatingContent}}">AI 生成</button></view>
+        <textarea class="textarea content" value="{{content}}" data-field="content" bindinput="input" placeholder="适合朋友圈或小红书风格的短文" maxlength="600" show-confirm-bar="false"/>
+        <text class="counter">{{content.length}} / 600 字</text>
+      </view>
+      <view class="field"><text class="label">图片替代文本</text><input class="input" value="{{altText}}" data-field="altText" bindinput="input" placeholder="用于无障碍与搜索优化" maxlength="100"/></view>
+      <view class="field"><text class="label">重点关键词</text><input class="input" value="{{highlightsText}}" data-field="highlightsText" bindinput="input" placeholder="用逗号分隔，最多 8 个"/></view>
+    </view>
+
+    <view class="panel">
+      <text class="section-title">图片设置</text>
+      <view class="field">
+        <text class="label">主图片 *</text>
+        <view wx:if="{{image}}" class="image-preview" bindtap="previewImage" data-target="image"><image src="{{image}}" mode="aspectFill"/><view class="remove" catchtap="removeImage" data-target="image">×</view></view>
+        <button wx:else class="upload" bindtap="chooseImage" data-target="image" loading="{{uploadingImage}}">＋ 上传主图片</button>
+      </view>
+      <view class="field">
+        <text class="label">小程序端专用图片（可选）</text>
+        <text class="hint">不上传时自动使用主图片</text>
+        <view wx:if="{{miniProgramImage}}" class="image-preview" bindtap="previewImage" data-target="miniProgramImage"><image src="{{miniProgramImage}}" mode="aspectFill"/><view class="remove" catchtap="removeImage" data-target="miniProgramImage">×</view></view>
+        <button wx:else class="upload secondary" bindtap="chooseImage" data-target="miniProgramImage" loading="{{uploadingMiniImage}}">＋ 上传小程序图片</button>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="field"><text class="label">排序</text><input class="input" type="number" value="{{order}}" data-field="order" bindinput="input"/></view>
+      <view class="switch-row"><view><text class="switch-title">发布到首页</text><text class="hint">关闭后内容保存但不公开展示</text></view><switch checked="{{isVisible}}" color="#7c3aed" data-field="isVisible" bindchange="toggle"/></view>
+      <view class="switch-row"><view><text class="switch-title">置顶到“服务与案例”轮播</text><text class="hint">关闭后进入普通文章列表</text></view><switch checked="{{isPinned}}" color="#7c3aed" data-field="isPinned" bindchange="toggle"/></view>
+    </view>
+    <view class="spacer"></view>
+  </scroll-view>
+
+  <view class="action-bar"><button class="cancel" bindtap="goBack">取消</button><button class="publish" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">{{submitting ? '发布中' : '发布图文动态'}}</button></view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "name": "Sonic Aura Visualizer",
+  "description": "An immersive music visualization experience that uses Gemini AI to dynamically theme the visual output based on the audio mood.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

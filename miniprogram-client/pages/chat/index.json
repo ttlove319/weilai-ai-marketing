@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "ai-chat-view": "/components/ai-chat-view/index"
+  },
+  "backgroundColor": "#02040a"
+}

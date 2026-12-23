@@ -1,0 +1,181 @@
+<view 
+  class="card-container {{isBackSwiping ? 'is-back-swiping' : ''}}"
+  style="{{backSwipeStyle}}"
+  bindtouchstart="onContainerTouchStart"
+  bindtouchmove="onContainerTouchMove"
+  bindtouchend="onContainerTouchEnd"
+>
+  <view class="detail-overview">
+
+  <!-- Player Section -->
+  <view
+    class="player-section"
+    style="--cover-top-color: {{coverTopColor}}; --cover-top-deep: {{coverTopDeepColor}}; --cover-top-transparent: {{coverTopTransparent}};"
+    bindtap="restoreInfo"
+  >
+    <!-- Error Toast -->
+    <view wx:if="{{errorMsg}}" class="error-toast">
+      <view class="error-content">
+        <icon type="warn" size="14" color="#fff" />
+        <text>{{errorMsg}}</text>
+      </view>
+      <view class="close-btn" catchtap="clearError">
+        <icon type="cancel" size="14" color="#fff" />
+      </view>
+    </view>
+
+    <view class="artwork-frame">
+      <image wx:if="{{article.cover}}" src="{{article.cover}}" mode="widthFix" webp="{{true}}" class="artwork-image" binderror="onImageError" />
+      <image wx:else src="/assets/placeholder.png" mode="widthFix" class="artwork-image" />
+    </view>
+  </view>
+
+  <view class="overview-bottom-space"></view>
+  </view>
+
+  <view
+    class="feature-area {{isImageFocus ? 'image-focus-hidden' : ''}} {{isFeatureDragging ? 'is-dragging' : ''}} {{isExpanded ? 'reading-expanded' : ''}}"
+    style="{{featureDragStyle}}"
+    catchtouchstart="handleFeatureTouchStart"
+    catchtouchmove="handleFeatureTouchMove"
+    catchtouchend="handleFeatureTouchEnd"
+    catchtouchcancel="handleFeatureTouchEnd"
+  >
+    <view class="article-heading">
+      <view class="title">{{article.title}}</view>
+      <view wx:if="{{article.summary}}" class="article-summary">
+        <text class="article-summary-marquee">{{article.summary}}</text>
+      </view>
+      <view class="meta">
+        <view class="meta-item">
+          <image src="/assets/icons/pencil.svg" class="icon-xs" />
+          <text>{{article.author}}</text>
+        </view>
+        <view class="meta-item">
+          <image src="/assets/icons/eye.svg" class="icon-xs" />
+          <text>{{article.views || 0}}</text>
+        </view>
+        <view wx:if="{{article.date}}" class="meta-item meta-date">
+          <text>{{article.date}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="audio-player-card">
+      <view class="audio-main-row">
+        <view class="player-side-action is-placeholder" aria-hidden="true"></view>
+        <view
+          class="audio-play-ring {{isPlaying ? 'is-rotating' : ''}}"
+          catchtouchstart="stopControlTouch"
+          catchtouchend="toggleExistingAudio"
+          aria-label="播放现有音频"
+        >
+          <view class="audio-play-core">
+            <view wx:if="{{isAudioChecking}}" class="spinner-blue"></view>
+            <image wx:else src="{{isPlaying ? '/assets/icons/pause.svg' : '/assets/icons/play.svg'}}" class="audio-play-icon" />
+          </view>
+        </view>
+        <view class="player-side-action" catchtouchstart="stopControlTouch" catchtouchend="openContact" aria-label="联系我">
+          <image src="/assets/icons/detail-contact-line.svg" class="player-side-icon" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="audio-progress-row">
+        <text>{{utils.formatTime(audioProgress)}}</text>
+        <view class="audio-progress-track" catchtap="seekExistingAudio">
+          <view class="audio-progress-fill" style="width: {{audioDuration > 0 ? (audioProgress / audioDuration) * 100 : 0}}%"></view>
+        </view>
+        <text>{{utils.formatTime(audioDuration)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Reading Panel -->
+  <view 
+    class="reading-panel {{isExpanded ? 'expanded' : 'collapsed'}} {{isImageFocus ? 'image-focus-hidden' : ''}} {{isFeatureDragging ? 'is-dragging' : ''}} {{isReadingDragging ? 'is-reading-dragging' : ''}}"
+    style="{{isFeatureDragging ? panelDragStyle : readingDragStyle}}"
+  >
+    <view
+      wx:if="{{!isExpanded}}"
+      class="reading-gesture-layer"
+      catchtouchstart="handleTouchStart"
+      catchtouchmove="handleTouchMove"
+      catchtouchend="handleTouchEnd"
+      catchtouchcancel="handleTouchEnd"
+    ></view>
+    <view class="drag-handle" catchtap="toggleExpand">
+      <view class="handle-bar {{isExpanded ? 'active' : ''}}"></view>
+    </view>
+
+    <view class="content-scroll-shell">
+      <scroll-view 
+        scroll-y="{{isExpanded}}"
+        enhanced="{{true}}"
+        enable-flex="{{true}}"
+        bounces="{{false}}"
+        show-scrollbar="{{false}}"
+        scroll-top="{{contentScrollTopValue}}"
+        class="content-scroll {{isExpanded ? 'expanded' : 'collapsed'}}"
+        bindscroll="onContentScroll"
+        catchtouchstart="handleTouchStart"
+        catchtouchmove="handleTouchMove"
+        catchtouchend="handleTouchEnd"
+        catchtouchcancel="handleTouchEnd"
+      >
+        <view class="content-header">
+          <view class="reading-label">
+            <text>文章正文</text>
+            <text wx:if="{{isExpanded}}" class="reading-mode-tag">沉浸阅读</text>
+          </view>
+        </view>
+
+        <view class="article-content {{isExpanded ? 'expanded-text' : 'collapsed-text'}}">
+          <rich-text nodes="{{formattedContent || article.content}}"></rich-text>
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{isExpanded}}" class="article-scrollbar" aria-hidden="true">
+        <view
+          class="article-scrollbar-thumb {{isReadingDragging ? 'active' : ''}}"
+          style="height: {{scrollThumbHeight}}%; top: {{scrollThumbTop}}%;"
+        ></view>
+      </view>
+    </view>
+
+    <view wx:if="{{isExpanded}}" class="article-contact-dock">
+      <view class="article-contact-cta" catchtouchstart="stopControlTouch" catchtouchend="openContact" aria-label="联系我">
+        <view class="article-contact-icon">
+          <image src="/assets/icons/detail-contact-line.svg" mode="aspectFit" />
+        </view>
+        <view class="article-contact-copy">
+          <text class="article-contact-title">联系我</text>
+          <text class="article-contact-subtitle">技术开发 · 网站 · 小程序</text>
+        </view>
+        <text class="article-contact-arrow">›</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!isExpanded}}" class="swipe-hint">
+      <view class="bounce-icon">
+        <image src="/assets/icons/chevron-up.svg" class="icon-xs" />
+      </view>
+    </view>
+  </view>
+
+  <!-- Contact QR Overlay -->
+  <view class="contact-qr-mask {{showContactQr ? 'open' : ''}}">
+    <view class="contact-qr-card">
+      <view class="contact-qr-close" catchtouchend="closeContactQr" aria-label="关闭二维码">×</view>
+      <image class="contact-qr-image" src="{{contactQrUrl}}" mode="aspectFit" show-menu-by-longpress="{{true}}" catchtap="previewContactQr" />
+      <view class="contact-qr-tip">截图保存，微信扫一扫加我微信</view>
+    </view>
+  </view>
+
+</view>
+<wxs module="utils">
+  module.exports.formatTime = function(sec) {
+    var total = Math.max(0, Math.floor(sec || 0));
+    var minutes = Math.floor(total / 60);
+    var seconds = total % 60;
+    return (minutes < 10 ? '0' + minutes : minutes) + ':' + (seconds < 10 ? '0' + seconds : seconds);
+  }
+</wxs>

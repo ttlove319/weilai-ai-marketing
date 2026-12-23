@@ -1,0 +1,8 @@
+@import "../../pages/chat/index.wxss";
+
+.container.floating { height: 100%; border-radius: 0; }
+.floating .header { box-sizing: content-box; }
+.floating .chat-history { height: calc(100% - 270rpx); }
+.floating .input-area { position: absolute; bottom: 20rpx; }
+.shared-close-btn { position: fixed; z-index: 180; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.58); border-radius: 50%; color: #fff; font-size: 42rpx; font-weight: 300; background: rgba(2,6,23,.72); box-shadow: 0 6rpx 18rpx rgba(0,0,0,.28); }
+.shared-close-btn:active { opacity: .68; transform: scale(.94); }

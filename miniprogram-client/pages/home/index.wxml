@@ -1,0 +1,148 @@
+<view class="container">
+  <!-- Fixed Background Layer -->
+  <view class="nebula-bg"></view>
+  <view class="noise-overlay"></view>
+
+  <!-- Fixed Header -->
+  <view class="header" style="padding-top: {{statusBarHeight + menuButtonOffsetTop}}px; padding-right: {{navRightMargin}}px;">
+      <!-- Logo Section -->
+      <view class="logo-section {{isSearchExpanded ? 'hidden' : ''}}">
+        <view class="site-title-box">
+          <view class="site-title-row"><text class="site-title site-title-future">未来</text><text class="site-title site-title-arrived">已来</text></view>
+          <text class="site-domain">www.weilai.wang</text>
+        </view>
+      </view>
+
+      <!-- Search Section -->
+      <view class="search-section {{isSearchExpanded ? 'expanded' : ''}}">
+        <view class="search-bar {{isSearchExpanded ? 'expanded' : ''}}" style="{{isSearchExpanded ? expandedSearchStyle : collapsedSearchStyle}}">
+          <input 
+            class="search-input {{isSearchExpanded ? 'visible' : ''}}"
+            value="{{searchInputValue}}"
+            bindinput="onSearchInput"
+            bindconfirm="onSearchConfirm"
+            placeholder="搜索文章..."
+            placeholder-style="color: rgba(255,255,255,0.3);"
+            focus="{{isSearchFocus}}"
+          />
+          
+          <view wx:if="{{isSearchExpanded}}" class="search-close-btn" style="right: {{menuButtonHeight}}px;" catchtap="onCloseSearch">
+             <text class="fas">×</text>
+          </view>
+
+          <view class="search-btn" style="width: {{menuButtonHeight}}px;" catchtap="onToggleSearch">
+             <text wx:if="{{isSearchExpanded}}" class="search-submit-icon">→</text>
+             <view wx:else class="search-line-icon">
+               <view class="search-line-lens"></view>
+               <view class="search-line-handle"></view>
+             </view>
+          </view>
+        </view>
+      </view>
+  </view>
+
+  <!-- Keep page content clear of the fixed header -->
+  <view class="header-spacer" style="height: {{statusBarHeight + 40}}px;"></view>
+
+  <!-- UPPER CONTAINER: Parallax Hero -->
+  <view 
+    class="upper-container"
+    style="opacity: {{heroOpacity}}; transform: translateY({{heroTranslate}}px) scale({{heroScale}});"
+  >
+
+    <!-- Hero Section -->
+    <view class="hero-section">
+      <text class="hero-title animate-gradient">{{heroTitle}}</text>
+      <view class="hero-subtitle-box animate-float">
+        <text class="hero-subtitle">{{heroSubtitle}}</text>
+      </view>
+      <view class="hero-divider">
+        <view class="divider-line"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- LOWER CONTAINER: Article List -->
+  <view class="lower-container">
+    <view class="list-panel">
+      <!-- Top Handle (Visual only, maybe omitted in React version but kept structure) -->
+      
+      <!-- List Header -->
+      <view class="list-header">
+        <view class="list-title">服务与案例</view>
+        <view class="more-btn" bindtap="navigateToArticles">
+           更多内容
+        </view>
+      </view>
+
+      <!-- Articles -->
+      <view class="articles-list">
+        <view class="waterfall-grid">
+          <view class="waterfall-column">
+            <block wx:for="{{leftArticles}}" wx:key="id">
+              <view class="waterfall-card {{item.isPinned ? 'pinned' : ''}}" bindtap="onArticleSelect" data-id="{{item.id}}">
+                <view class="waterfall-cover-wrap">
+                  <image class="waterfall-cover" src="{{item.cover}}" mode="widthFix" webp="{{true}}" lazy-load="{{true}}" fade-show="{{false}}" binderror="onImageError" data-id="{{item.id}}" />
+                  <text wx:if="{{item.isPinned}}" class="waterfall-top-badge">TOP</text>
+                </view>
+                <view class="waterfall-body">
+                  <text class="waterfall-title">{{item.title}}</text>
+                  <view class="waterfall-meta">
+                    <text class="waterfall-author">{{item.author}}</text>
+                    <text wx:if="{{item.views}}" class="waterfall-views">◉ {{item.views}}</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+          </view>
+          <view class="waterfall-column">
+            <block wx:for="{{rightArticles}}" wx:key="id">
+              <view class="waterfall-card {{item.isPinned ? 'pinned' : ''}}" bindtap="onArticleSelect" data-id="{{item.id}}">
+                <view class="waterfall-cover-wrap">
+                  <image class="waterfall-cover" src="{{item.cover}}" mode="widthFix" webp="{{true}}" lazy-load="{{true}}" fade-show="{{false}}" binderror="onImageError" data-id="{{item.id}}" />
+                  <text wx:if="{{item.isPinned}}" class="waterfall-top-badge">TOP</text>
+                </view>
+                <view class="waterfall-body">
+                  <text class="waterfall-title">{{item.title}}</text>
+                  <view class="waterfall-meta">
+                    <text class="waterfall-author">{{item.author}}</text>
+                    <text wx:if="{{item.views}}" class="waterfall-views">◉ {{item.views}}</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+          </view>
+        </view>
+
+        <!-- Loading / Status -->
+        <view class="status-area">
+           <view wx:if="{{loading}}" class="loading-state">
+              <view class="loading-spinner"></view>
+              <text class="loading-text">Loading...</text>
+           </view>
+
+           <view wx:if="{{isError && !loading}}" class="error-state">
+              <text class="error-message">{{errorMessage}}</text>
+              <button class="retry-btn" bindtap="onRetry">↻ Retry</button>
+           </view>
+
+           <view wx:if="{{!hasMore && !loading && articles.length > 0}}" class="end-state">
+              <view class="end-line"></view>
+              <text class="end-text">End of Contents</text>
+           </view>
+
+           <view wx:if="{{!loading && !isError && articles.length === 0}}" class="empty-state">
+              <text class="empty-icon">🔍</text>
+              <text class="empty-text">No Results Found</text>
+           </view>
+        </view>
+
+        <!-- Spacer for TabBar -->
+        <view style="height: 180rpx;"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Bottom Blur Overlay -->
+  <view class="bottom-blur-overlay"></view>
+</view>

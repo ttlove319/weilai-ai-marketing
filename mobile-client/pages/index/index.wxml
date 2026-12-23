@@ -1,0 +1,10 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">欢迎使用未来3小程序</text>
+  </view>
+  <view class="content">
+    <text class="desc">这是一个基础的微信小程序页面</text>
+    <button type="primary" bindtap="onButtonTap">点击测试</button>
+  </view>
+</view>

@@ -1,0 +1,563 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl", "debian-openssl-1.1.x", "debian-openssl-3.0.x", "windows"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model aiavatarconfig {
+  id                 Int      @id @default(autoincrement())
+  name               String   @default("Default Configuration")
+  isActive           Boolean  @default(true)
+  defaultStateType   String   @default("image")
+  defaultStateUrl    String?
+  listeningStateType String   @default("image")
+  listeningStateUrl  String?
+  speakingStateType  String   @default("image")
+  speakingStateUrl   String?
+  thinkingStateType  String   @default("image")
+  thinkingStateUrl   String?
+  customStates       String?  @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  isSystem           Boolean  @default(false)
+}
+
+model aikeywordaction {
+  id          Int      @id @default(autoincrement())
+  keyword     String   @unique(map: "AIKeywordAction_keyword_key")
+  actionType  String
+  actionValue String   @db.Text
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isSystem    Boolean  @default(false)
+}
+
+model contact {
+  id         Int     @id @default(autoincrement())
+  email      String
+  github     String
+  githubLink String
+  qrCode     String?
+  isSystem   Boolean @default(false)
+}
+
+model conversation {
+  id        String               @id
+  visitorId Int?
+  status    String               @default("active")
+  mode      String               @default("ai")
+  summary   String?              @db.Text
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  visitor   visitor?             @relation(fields: [visitorId], references: [id], map: "Conversation_visitorId_fkey")
+  memories  conversationmemory[]
+  message   message[]
+
+  @@index([visitorId], map: "Conversation_visitorId_fkey")
+}
+
+model crawltask {
+  id                   Int          @id @default(autoincrement())
+  name                 String
+  sourceUrl            String?
+  sourceDomain         String?
+  selectors            String       @db.Text
+  cron                 String?
+  limit                Int?         @default(0)
+  excludeSelectors     String?
+  listExcludeSelectors String?
+  enabled              Boolean      @default(true)
+  lastRun              DateTime?
+  successCount         Int          @default(0)
+  errorCount           Int          @default(0)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  hotarticle           hotarticle[]
+}
+
+model banner {
+  id                Int      @id @default(autoincrement())
+  title             String
+  subtitle          String?
+  image             String
+  link              String?
+  order             Int      @default(0)
+  isVisible         Boolean  @default(true)
+  animationDuration Int      @default(6)
+  playSound         Boolean  @default(false)
+  tagHeading        String?
+  tags              Json?
+  tagLink           String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model friendlink {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?  @db.Text
+  url         String
+  avatar      String?
+  order       Int      @default(0)
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model hero {
+  id       Int     @id @default(autoincrement())
+  title    String
+  subtitle String
+  isSystem Boolean @default(false)
+}
+
+model home {
+  id         Int     @id @default(autoincrement())
+  paragraphs String  @db.Text
+  isSystem   Boolean @default(false)
+}
+
+model hotarticle {
+  id               Int        @id @default(autoincrement())
+  title            String
+  slug             String?
+  source           String?
+  sourceUrl        String?
+  summary          String?    @db.Text
+  content          String?    @db.LongText
+  coverImage       String?
+  author           String?
+  tags             String?    @db.Text
+  publishedAt      DateTime?
+  status           String     @default("published")
+  hash             String     @unique(map: "HotArticle_hash_key")
+  category         String     @default("hot")
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  taskId           Int?
+  isSticky         Boolean    @default(false)
+  deletedAt        DateTime?
+  externalId       String?    @unique @db.VarChar(128)
+  miniProgramImage String?    @db.Text
+  redirectTo       String?    @db.VarChar(500)
+  crawltask        crawltask? @relation(fields: [taskId], references: [id], map: "HotArticle_taskId_fkey")
+
+  @@index([category, createdAt], map: "HotArticle_category_createdAt_idx")
+  @@index([publishedAt], map: "HotArticle_publishedAt_idx")
+  @@index([taskId], map: "HotArticle_taskId_fkey")
+  @@index([status], map: "HotArticle_status_idx")
+  @@index([createdAt])
+}
+
+model podcastplayback {
+  id        Int      @id @default(autoincrement())
+  articleId String
+  textHash  String?
+  audioUrl  String?
+  duration  Int?
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([articleId, textHash], map: "PodcastPlayback_articleId_textHash_key")
+}
+
+model intro {
+  id         Int     @id @default(autoincrement())
+  paragraphs String  @db.Text
+  name       String?
+  avatar     String?
+  isSystem   Boolean @default(false)
+}
+
+model message {
+  id             String       @id
+  conversationId String
+  role           String
+  content        String       @db.Text
+  contentType    String       @default("text")
+  action         String?
+  tokens         Int?
+  createdAt      DateTime     @default(now())
+  isRead         Boolean      @default(false)
+  conversation   conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, map: "Message_conversationId_fkey")
+
+  @@index([conversationId], map: "Message_conversationId_fkey")
+}
+
+model conversationmemory {
+  id             String       @id @default(uuid())
+  conversationId String
+  role           String
+  content        String       @db.Text
+  embedding      String?      @db.LongText
+  createdAt      DateTime     @default(now())
+  conversation   conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+model navigation {
+  id               Int          @id @default(autoincrement())
+  label            String
+  href             String
+  order            Int          @default(0)
+  position         String       @default("main")
+  parentId         Int?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  isSystem         Boolean      @default(false)
+  version          Int          @default(1)
+  banner           String?
+  navigation       navigation?  @relation("navigationTonavigation", fields: [parentId], references: [id], map: "Navigation_parentId_fkey")
+  other_navigation navigation[] @relation("navigationTonavigation")
+
+  @@index([parentId], map: "Navigation_parentId_fkey")
+}
+
+model prompttemplate {
+  id          String          @id
+  name        String
+  scene       String          @unique(map: "PromptTemplate_scene_key")
+  category    String          @default("basic")
+  content     String          @db.Text
+  variables   String          @db.Text
+  description String?
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  isSystem    Boolean         @default(false)
+  scenario    String?
+  tags        String?         @db.Text
+  version     String          @default("1.0.0")
+  categoryId  Int?
+  categoryRel promptcategory? @relation(fields: [categoryId], references: [id])
+
+  @@index([categoryId])
+}
+
+model promptcategory {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique
+  code        String           @unique
+  description String?
+  sortOrder   Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  templates   prompttemplate[]
+}
+
+model KnowledgeBase {
+  id          Int                    @id @default(autoincrement())
+  title       String
+  content     String                 @db.LongText
+  version     Int                    @default(1)
+  author      String?                @default("Mr. Dou")
+  isPublished Boolean                @default(true)
+  tags        String?                @db.Text
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  history     KnowledgeBaseHistory[]
+}
+
+model KnowledgeBaseHistory {
+  id              Int           @id @default(autoincrement())
+  knowledgeBaseId Int
+  content         String        @db.LongText
+  version         Int
+  createdAt       DateTime      @default(now())
+  changeLog       String?
+  knowledgeBase   KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
+
+  @@index([knowledgeBaseId])
+}
+
+model settings {
+  id                       Int     @id @default(autoincrement())
+  siteName                 String
+  siteUrl                  String?
+  siteDomain               String?
+  siteDescription          String
+  siteKeywords             String
+  author                   String
+  icp                      String?
+  footerText               String?
+  logo                     String?
+  ogImage                  String?
+  doubaoApiKey             String?
+  doubaoApiSecret          String?
+  doubaoAppId              String?
+  doubaoVoiceId            String?
+  doubaoWsUrl              String?
+  doubaoUseMock            Boolean @default(false)
+  csWelcomeMessage         String? @default("您好！我是您的智能助手，请问有什么可以帮您？")
+  csProactiveWelcomeConfig String? @db.LongText
+  csCozeApiKey             String?
+  csCozeBotId              String?
+  csAgentName              String? @default("AI Assistant")
+  csChatRetentionDays      Int     @default(30)
+  csArkApiKey              String?
+  csArkModel               String?
+  csArkBaseUrl             String?
+  asrAppId                 String?
+  asrAccessToken           String?
+  asrApiKey                String?
+  asrSecretKey             String?
+  asrResourceId            String? @default("volc.bigasr.sauc.duration")
+  backgroundConfig         String? @db.Text
+  aiPrefix                 String? @default("试着说:")
+  aiHints                  String? @db.Text
+  adminPassword            String?
+  deepseekApiKey           String?
+  deepseekBaseUrl          String?
+  deepseekModel            String?
+  doubaoTtsMode            String  @default("browser")
+  handFlowEnabled          Boolean @default(false)
+  volcanoAccessKeyId       String?
+  volcanoSecretAccessKey   String?
+  isSystem                 Boolean @default(false)
+  podcastAccessToken       String?
+  podcastAppId             String?
+  podcastSecretKey         String?
+  privacyPolicy            String? @db.LongText
+  podcastCluster           String? @default("volc.tts_logic.default")
+  podcastResourceId        String? @default("volc.service_type.10050")
+  podcastAppKey            String?
+  podcastWsUrl             String? @default("wss://openspeech.bytedance.com/api/v3/sami/podcasttts") @db.VarChar(500)
+  wechatMiniProgramAppId   String?
+  wechatMiniProgramSecret  String?
+  baiduToken               String?
+  bingToken                String?
+  googleToken              String?
+}
+
+model skill {
+  id       Int     @id @default(autoincrement())
+  category String
+  name     String
+  isSystem Boolean @default(false)
+}
+
+model thought {
+  id               Int     @id @default(autoincrement())
+  title            String
+  slug             String  @unique(map: "Thought_slug_key")
+  summary          String?
+  content          String  @db.LongText
+  coverImage       String?
+  date             String
+  tags             String? @db.Text
+  isSticky         Boolean @default(false)
+  externalId       String? @unique @db.VarChar(128)
+  miniProgramImage String? @db.Text
+  redirectTo       String? @db.VarChar(500)
+}
+
+model update {
+  id               Int     @id @default(autoincrement())
+  externalId       String? @unique @db.VarChar(128)
+  date             String
+  title            String?
+  content          String  @db.LongText
+  body             String? @db.LongText
+  type             String
+  tags             String? @db.Text
+  isSticky         Boolean @default(false)
+  videoUrl         String? @db.Text
+  coverImage       String? @db.Text
+  miniProgramImage String? @db.Text
+  redirectTo       String? @db.VarChar(500)
+}
+
+model contentredirect {
+  id         Int      @id @default(autoincrement())
+  sourcePath String   @unique @db.VarChar(500)
+  targetPath String   @db.VarChar(500)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model visitor {
+  id           Int            @id @default(autoincrement())
+  ip           String
+  userAgent    String?        @db.Text
+  referer      String?        @db.Text
+  path         String
+  location     String?
+  visitTime    DateTime       @default(now())
+  conversation conversation[]
+
+  @@index([ip])
+  @@index([visitTime])
+  @@index([path])
+}
+
+model singlepage {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String   @unique
+  content   String?  @db.LongText
+  features  String?  @db.LongText
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(1)
+}
+
+model adminpermission {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique(map: "AdminPermission_name_key")
+  code        String      @unique(map: "AdminPermission_code_key")
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  isSystem    Boolean     @default(false)
+  adminrole   adminrole[] @relation("adminpermissiontoadminrole")
+}
+
+model adminrole {
+  id              Int               @id @default(autoincrement())
+  name            String            @unique(map: "AdminRole_name_key")
+  description     String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  isSystem        Boolean           @default(false)
+  adminuser       adminuser[]
+  appuser         appuser[]
+  adminpermission adminpermission[] @relation("adminpermissiontoadminrole")
+}
+
+model adminuser {
+  id        Int        @id @default(autoincrement())
+  username  String     @unique(map: "AdminUser_username_key")
+  password  String
+  name      String?
+  avatar    String?
+  email     String?
+  status    String     @default("active")
+  roleId    Int?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  adminrole adminrole? @relation(fields: [roleId], references: [id], map: "AdminUser_roleId_fkey")
+
+  @@index([roleId], map: "AdminUser_roleId_idx")
+}
+
+model appuser {
+  id            Int                @id @default(autoincrement())
+  username      String             @unique
+  password      String
+  nickname      String?
+  avatar        String?
+  email         String?
+  status        String             @default("active")
+  level         Int                @default(1)
+  points        Int                @default(0)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  deletedAt     DateTime?
+  inviterId     Int?
+  roleId        Int?
+  adminrole     adminrole?         @relation(fields: [roleId], references: [id], map: "AppUser_roleId_fkey")
+  inviter       appuser?           @relation("UserInvites", fields: [inviterId], references: [id])
+  invitees      appuser[]          @relation("UserInvites")
+  favorites     userfavorite[]
+  histories     userhistory[]
+  notifications usernotification[]
+  pointRecords  userpointrecord[]
+  posts         userpost[]
+
+  @@index([inviterId])
+  @@index([roleId], map: "AppUser_roleId_idx")
+  @@index([deletedAt])
+}
+
+model userpointrecord {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  amount      Int
+  type        String
+  description String?
+  createdAt   DateTime @default(now())
+  user        appuser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model userhistory {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  articleId String
+  title     String
+  type      String   @default("article")
+  viewedAt  DateTime @default(now())
+  user      appuser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model userfavorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  articleId String
+  title     String
+  cover     String?
+  type      String   @default("article")
+  createdAt DateTime @default(now())
+  user      appuser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model usernotification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  title     String
+  content   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      appuser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model userpost {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  title      String
+  content    String   @db.LongText
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  categoryId String?
+  coverImage String?
+  isTop      Boolean  @default(false)
+  user       appuser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status], map: "UserPost_status_idx")
+  @@index([createdAt])
+}
+
+model systemlog {
+  id        Int      @id @default(autoincrement())
+  type      String
+  action    String
+  status    String
+  detail    String?  @db.Text
+  operator  String?
+  ip        String?
+  duration  Int?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type])
+}

@@ -1,0 +1,56 @@
+.root {
+  color: #e5e7eb;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.root :global(p) { margin: 1rem 0; text-align: justify; }
+.root :global(h1), .root :global(h2), .root :global(h3), .root :global(h4), .root :global(h5), .root :global(h6) {
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 1.8rem 0 .8rem;
+}
+.root :global(h1) { font-size: 2rem; border-bottom: 2px solid #7c3aed; padding-bottom: .45rem; }
+.root :global(h2) { font-size: 1.65rem; border-bottom: 1px solid #4b5563; padding-bottom: .4rem; }
+.root :global(h3) { font-size: 1.4rem; }
+.root :global(h4) { font-size: 1.2rem; }
+.root :global(ul), .root :global(ol) { margin: 1rem 0; padding-left: 1.75rem; }
+.root :global(ul) { list-style: disc; }
+.root :global(ol) { list-style: decimal; }
+.root :global(li) { margin: .45rem 0; }
+.root :global(blockquote) {
+  margin: 1.5rem 0;
+  padding: .9rem 1.25rem;
+  color: #d1d5db;
+  background: rgba(124, 58, 237, .1);
+  border-left: 4px solid #7c3aed;
+  border-radius: 0 .5rem .5rem 0;
+}
+.root :global(blockquote p) { margin: 0; }
+.root :global(a) { color: #60a5fa; text-decoration: underline; text-underline-offset: 3px; }
+.root :global(a:hover) { color: #93c5fd; }
+.root :global(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: .75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+}
+.root :global(figure) { margin: 1.5rem 0; }
+.root :global(figcaption) { margin-top: -.75rem; color: #9ca3af; font-size: .875rem; text-align: center; }
+.root :global(pre) { margin: 1.5rem 0; padding: 1rem; overflow-x: auto; background: #111827; border: 1px solid #374151; border-radius: .5rem; }
+.root :global(code) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.root :global(:not(pre) > code) { padding: .15rem .35rem; color: #fbbf24; background: rgba(75, 85, 99, .5); border-radius: .25rem; }
+.root :global(table) { display: block; width: 100%; margin: 1.5rem 0; overflow-x: auto; border-collapse: collapse; }
+.root :global(th), .root :global(td) { padding: .65rem .85rem; border: 1px solid #374151; }
+.root :global(th) { color: #fff; background: rgba(124, 58, 237, .2); }
+.root :global(hr) { margin: 2rem 0; border: 0; border-top: 1px solid #4b5563; }
+.root :global(br + br) { line-height: .75; }
+
+@media (max-width: 768px) {
+  .root :global(h1) { font-size: 1.65rem; }
+  .root :global(h2) { font-size: 1.4rem; }
+  .root :global(h3) { font-size: 1.2rem; }
+}

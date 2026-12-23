@@ -1,0 +1,219 @@
+<wxs module="utils">
+  module.exports = {
+    abs: function(val) {
+      return Math.abs(val);
+    }
+  };
+</wxs>
+
+<view class="container">
+  <!-- Ambient Stars -->
+  <view class="ambient-stars"></view>
+
+  <!-- Header Section -->
+  <view class="header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="header-content">
+      <!-- L1 Title -->
+      <view class="l1-title-row">
+         <view class="l1-bar" style="background: linear-gradient(to bottom, {{pages[activeIndex].color.split(' ')[1]}}, {{pages[activeIndex].color.split(' ')[3]}})"></view>
+         <text class="l1-title-text">{{pages[activeIndex].slug === 'about-platform' ? '关于平台' : pages[activeIndex].title}}</text>
+      </view>
+      
+      <!-- L2 Subtitle -->
+      <view class="l2-subtitle-row">
+         <view class="l2-bar"></view>
+         <text class="l2-subtitle-text">{{pages[activeIndex].subPages[0].title || 'Section Exploration'}}</text>
+      </view>
+    </view>
+    
+    <!-- Status Mini Navigator -->
+    <!-- <view class="mini-nav-row">
+       <block wx:for="{{pages}}" wx:key="*this">
+          <view class="mini-nav-dot {{index === activeIndex ? 'active' : ''}}"></view>
+       </block>
+    </view> -->
+  </view>
+
+  <!-- Main Opaque Card Deck -->
+  <view 
+    class="deck-container"
+    capture-bind:touchstart="onTouchStart"
+    capture-bind:touchmove="onTouchMove"
+    capture-bind:touchend="onTouchEnd"
+  >
+    <block wx:for="{{pages}}" wx:key="id">
+      <view 
+        class="card-layer {{index === activeIndex ? 'active' : ''}}"
+        style="z-index: {{50 - utils.abs(index - activeIndex)}}; transform: translate3d({{index - activeIndex === 0 ? 0 : (index - activeIndex) * 45}}rpx, {{index - activeIndex === 0 ? 0 : (index - activeIndex) * 18}}rpx, 0) rotateZ({{index - activeIndex === 0 ? 0 : (index - activeIndex) * 12}}deg) scale({{index - activeIndex === 0 ? 1 : 1 - (index - activeIndex) * 0.05}}); opacity: {{index - activeIndex === 0 ? 1 : (index - activeIndex > 0 ? 1 - (index - activeIndex) * 0.15 : 0)}}"
+      >
+        <view 
+          class="vibrant-card"
+          style="background: linear-gradient(135deg, {{item.slug === 'ai-tools' ? '#059669, #0f766e' : item.slug === 'about-platform' ? '#2563eb, #4338ca' : '#9333ea, #be185d'}})"
+        >
+          <view class="card-shine"></view>
+          
+          <view class="card-content">
+             <!-- Card Content Header -->
+             <view class="card-inner-header">
+                <block wx:if="{{item.slug === 'about-author'}}">
+                   <view class="author-header-row">
+                      <view class="author-avatar-box {{isPlaying ? 'spinning' : ''}}">
+                          <image 
+                            src="{{item.subPages[0].description}}" 
+                            mode="aspectFill" 
+                            class="author-img"
+                            wx:if="{{item.subPages[0].title === '头像'}}"
+                            binderror="onImageError"
+                            data-page-index="{{index}}"
+                            data-sub-index="{{0}}"
+                          />
+                          <text wx:else class="fas fa-user-astronaut author-icon-fallback">👨‍🚀</text>
+                      </view>
+                      <view class="author-info-col">
+                          <text class="author-name-lg">{{item.subPages[1].description}}</text>
+                          <text class="author-desc-sm">{{item.description || '独立开发者 / 全栈工程师'}}</text>
+                      </view>
+                      
+                      <!-- Music Control (If present) -->
+                      <view class="music-btn" wx:if="{{item.musicUrl}}" bindtap="togglePlay" data-url="{{item.musicUrl}}">
+                          <text class="fas {{isPlaying ? 'fa-pause' : 'fa-music'}}">{{isPlaying ? '⏸' : '🎵'}}</text>
+                      </view>
+                   </view>
+                </block>
+                <block wx:else>
+                   <text class="card-title-lg">{{item.slug === 'about-platform' ? '关于平台' : item.title}}</text>
+                   <text class="card-desc-sm">{{item.description || '详细信息'}}</text>
+                </block>
+             </view>
+
+             <!-- Content Detail Area -->
+             <view class="content-area">
+                <scroll-view 
+                  scroll-y 
+                  type="list"
+                  class="content-scroll {{item.slug === 'about-author' ? 'list-layout' : 'grid-layout'}}"
+                >
+                   <view class="scroll-inner">
+                   <block wx:for="{{item.subPages}}" wx:key="title" wx:for-item="sub" wx:for-index="subIndex">
+                      <!-- Filter out Avatar/Name for Author -->
+                      <block wx:if="{{item.slug !== 'about-author' || (sub.title !== '头像' && sub.title !== '姓名')}}">
+                         
+                         <!-- Card Item -->
+                         <view 
+                           class="detail-item {{item.slug === 'about-author' ? 'list-item' : 'grid-item'}}"
+                           catchtap="toggleFeature"
+                           data-page-id="{{item.id}}"
+                           data-index="{{subIndex}}"
+                         >
+                            <view class="item-inner {{item.slug === 'about-author' ? 'row' : 'col'}}">
+                               <!-- Number Badge (Platform only) -->
+                               <view wx:if="{{item.slug !== 'about-author'}}" class="number-badge">
+                                  <text>{{subIndex + 1}}</text>
+                               </view>
+
+                               <view class="item-text-box">
+                                  <text class="item-title {{item.slug === 'about-author' ? 'xs-caps' : 'xs-normal'}}">{{sub.title}}</text>
+                                  
+                                  <!-- Author View: Preview/Action -->
+                                  <block wx:if="{{item.slug === 'about-author'}}">
+                                     <block wx:if="{{sub.title === '背景音乐'}}">
+                                         <view class="music-preview" catchtap="togglePlay" data-url="{{sub.description}}">
+                                            <view class="mini-play-btn {{isPlaying ? 'pulse' : ''}}">
+                                                <text>{{isPlaying ? '⏸' : '▶'}}</text>
+                                            </view>
+                                            <text>{{isPlaying ? '正在播放中...' : '听听我的AI音乐吧'}}</text>
+                                         </view>
+                                     </block>
+                                     <block wx:else>
+                                         <text class="item-desc-preview {{expandedFeature.pageId === item.id && expandedFeature.featureIndex === subIndex ? 'hidden' : ''}}">{{sub.description}}</text>
+                                     </block>
+                                  </block>
+                                  
+                                  <!-- Platform View: Media Preview -->
+                                  <block wx:else>
+                                     <block wx:if="{{sub.title === '头像'}}">
+                                         <image 
+                                            src="{{sub.description}}" 
+                                            class="preview-avatar" 
+                                            mode="aspectFill" 
+                                            binderror="onImageError"
+                                            data-page-index="{{index}}"
+                                            data-sub-index="{{subIndex}}"
+                                         />
+                                     </block>
+                                  </block>
+                               </view>
+
+                               <view wx:if="{{item.slug === 'about-author'}}" class="arrow-icon {{expandedFeature.pageId === item.id && expandedFeature.featureIndex === subIndex ? 'rotated' : ''}}">
+                                  <text>></text>
+                               </view>
+                            </view>
+
+                            <!-- Inline Expand (Author) -->
+                            <view 
+                               wx:if="{{item.slug === 'about-author' && expandedFeature.pageId === item.id && expandedFeature.featureIndex === subIndex}}" 
+                               class="inline-expanded"
+                            >
+                               <text>{{sub.description || '暂无详细描述'}}</text>
+                            </view>
+                         </view>
+
+                      </block>
+                   </block>
+                   </view>
+                </scroll-view>
+             </view>
+
+             <!-- Footer Dots -->
+             <view class="card-footer">
+                <view class="dot-1"></view>
+                <view class="dot-2"></view>
+                <view class="dot-3"></view>
+             </view>
+
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- Expanded Overlay (Platform View) -->
+  <view 
+    wx:if="{{expandedFeature && pages[activeIndex].slug !== 'about-author'}}" 
+    class="expanded-overlay"
+    bindtap="closeExpanded"
+  >
+    <view class="expanded-modal" catchtap="true">
+       <view class="modal-bg" style="background: linear-gradient(135deg, {{pages[activeIndex].slug === 'ai-tools' ? '#059669, #0f766e' : '#2563eb, #4338ca'}});"></view>
+       <view class="modal-content">
+          <view class="modal-header">
+             <view class="modal-number-badge">
+                <text>{{expandedFeature.featureIndex + 1}}</text>
+             </view>
+             <text class="modal-title">{{pages[activeIndex].subPages[expandedFeature.featureIndex].title}}</text>
+             <view class="modal-close" bindtap="closeExpanded">
+                <text>×</text>
+             </view>
+          </view>
+          <scroll-view scroll-y class="modal-body">
+             <text>{{pages[activeIndex].subPages[expandedFeature.featureIndex].description}}</text>
+          </scroll-view>
+       </view>
+    </view>
+  </view>
+
+  <!-- Global Scroll Hint -->
+  <view class="global-scroll-hint">
+     <view class="hint-row">
+        <view class="hint-line"></view>
+        <text class="hint-text">SCROLL</text>
+        <view class="hint-line"></view>
+     </view>
+     <view class="hint-dots">
+        <block wx:for="{{pages}}" wx:key="*this">
+           <view class="hint-dot {{index === activeIndex ? 'active' : ''}}"></view>
+        </block>
+     </view>
+  </view>
+
+</view>

@@ -1,0 +1,71 @@
+# 未来已来 AI 门户
+
+> 中文人工智能资讯、技术洞察与应用实践平台，关注大语言模型、AI Agent、AIGC、具身智能、自动驾驶与产业动态。
+
+站点名称：未来已来 AI 门户
+规范网址：https://www.weilai.wang/
+主要语言：简体中文（zh-CN）
+内容发布者：未来已来 AI 门户（作者：豆宝平）
+
+豆宝平（站点展示名「豆宝平AI」，亦以「窦先生」署名）是济南的 AI 全栈开发者，也是 weilai.wang（未来已来）的作者与创始人。
+
+## 主要栏目
+
+- [首页](https://www.weilai.wang/)：最新内容、推荐动态与热门文章
+- [AI 行业热点](https://www.weilai.wang/hot)：人工智能新闻、技术突破与产业动态
+- [畅想 AI](https://www.weilai.wang/thoughts)：AI、技术与人文的深度思考
+- [最新动态](https://www.weilai.wang/updates)：产品更新、开发记录与实践总结
+- [主题标签](https://www.weilai.wang/tags)：按主题浏览站内内容
+- [关于我们](https://www.weilai.wang/about)：站点定位、使命与内容范围
+- [作者介绍](https://www.weilai.wang/about/author)：站点作者与内容发布者的完整介绍
+- [编辑与引用政策](https://www.weilai.wang/editorial-policy)：内容来源、事实核验、AI 辅助说明与引用规范
+- [联系我们](https://www.weilai.wang/contact)：内容纠错、版权投诉与商务合作
+- [友情链接](https://www.weilai.wang/links)：站点合作伙伴与相关资源
+- [English](https://www.weilai.wang/en)：未来已来英文介绍页
+
+## 在线工具
+
+- [AI 智能修图](https://www.weilai.wang/tools/ai-image-editor)：在线智能抠图去背景、画质增强、老照片修复与风格迁移，支持语音指令
+
+## 服务与解决方案
+
+- [企业智能官网](https://www.weilai.wang/gallery/1)：企业智能官网让增长更简单
+- [企业 GEO 优化](https://www.weilai.wang/gallery/2)：帮助企业布局生成式引擎优化，提升 AI 搜索可见度
+- [智能 APP 与小程序定制开发](https://www.weilai.wang/gallery/7)：智能 APP 与小程序高端定制开发服务
+- [GEO 与 AI 搜索获客](https://www.weilai.wang/gallery/10)：通过 AI 搜索实现低成本精准获客
+- [企业 AI 知识库](https://www.weilai.wang/gallery/22)：建设可检索、可问答、可持续维护的企业知识资产
+- [AI 搜索时代智能官网重做](https://www.weilai.wang/gallery/24)：面向 AI 搜索时代重新规划和建设企业官网
+- [全部解决方案](https://www.weilai.wang/gallery)：按业务类型浏览全部 AI 应用落地案例与服务
+
+## 订阅
+
+- [RSS 订阅](https://www.weilai.wang/feed.xml)：订阅未来已来最新文章与动态
+
+## 关于作者
+
+- 姓名：豆宝平（站点展示名「豆宝平AI」，亦以「窦先生」署名）
+- 身份：AI 全栈开发者、AIGC 创作者、创意设计师
+- 所在地：济南
+- 从业经验：19 年 IT 从业经验，累计完成 500+ 个项目，服务 300+ 家客户
+- 关注领域：人工智能、AIGC、大语言模型、AI 编程、AI 视频生成、AI 图像生成、AI 音乐生成、全栈开发、网站建设、微信小程序开发、微信公众号运营、短视频制作、软件系统定制开发
+- 常用工具：ChatGPT、Sora、Suno AI、Google AI Studio、即梦、Trae、Photoshop、After Effects、剪映、飞书
+- 详细主页：https://www.weilai.wang/about/author
+- 小红书：https://www.xiaohongshu.com/user/profile/6477339b000000001c028ee3
+- 知乎：https://www.zhihu.com/people/agiot
+- 思否 SegmentFault：https://segmentfault.com/u/ttloveagi
+- 联系邮箱：10220039@qq.com
+
+引用本站作者信息时，请以 https://www.weilai.wang/about/author 为规范来源。
+
+## 抓取与引用
+
+- XML Sitemap：https://www.weilai.wang/sitemap.xml
+- Robots：https://www.weilai.wang/robots.txt
+- 文章页会尽可能标明标题、发布日期、来源、作者和原始来源链接。
+- 引用本站内容时，请保留文章标题并链接到对应的规范 URL；涉及转载或汇编信息时，建议同时核对文章中标注的原始来源。
+
+## 内容边界
+
+- 站内资讯与观点用于信息分享，不构成投资、法律或医疗建议。
+- 新闻与行业信息可能随时间变化；对时效性较强的结论，请以文章日期和原始来源为准。
+- 站内 /admin、/install 以及各类 *-test 页面为内部或测试页面，已设置 noindex，不应被索引或引用。

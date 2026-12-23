@@ -1,0 +1,179 @@
+<view class="container">
+  <!-- Background -->
+  <view class="background-mesh">
+    <view class="blob blob-1"></view>
+    <view class="blob blob-2"></view>
+    <view class="blob blob-3"></view>
+    <view class="noise-overlay"></view>
+  </view>
+
+  <!-- Content -->
+  <view class="content-wrapper">
+    <!-- Header -->
+    <view class="header animate-slide-up {{isMenuCollapsed ? 'menu-collapsed' : ''}}" style="padding-top: {{statusBarHeight}}px;">
+      <view class="header-top" style="padding-right: {{navRightMargin}}px;">
+        <view class="title-section">
+          <view class="title-row">
+            <text class="title-main">{{filterType === 'favorites' ? '我的' : filterType === 'shares' ? '我的' : '探索'}}</text>
+            <text class="title-sub">{{filterType === 'favorites' ? '收藏' : filterType === 'shares' ? '分享' : '空间'}}</text>
+          </view>
+          <view class="signal-indicator">
+            <view class="signal-dot"></view>
+            <text class="signal-text">Signal Active</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- Categories Row (Menus + Search) -->
+      <view wx:if="{{filterType !== 'favorites' && filterType !== 'shares'}}" class="categories-row">
+        <view class="categories-scroll">
+          <scroll-view scroll-x enable-flex class="categories-list">
+            <block wx:for="{{categories}}" wx:key="id">
+              <view 
+                class="category-item {{selectedMainCat.id === item.id ? 'active' : ''}}" 
+                bindtap="onCategorySelect" 
+                data-id="{{item.id}}"
+              >
+                <text class="category-name">{{item.name}}</text>
+                <view wx:if="{{selectedMainCat.id === item.id}}" class="category-indicator"></view>
+              </view>
+          </block>
+        </scroll-view>
+        </view>
+
+        <view class="search-container {{isSearchExpanded ? 'expanded' : ''}}">
+          <view class="glass-card search-box" style="{{isSearchExpanded ? expandedSearchStyle : collapsedSearchStyle}}">
+            <input 
+              class="search-input {{isSearchExpanded ? 'visible' : ''}}"
+              value="{{searchInputValue}}"
+              bindinput="onSearchInput"
+              bindconfirm="onSearchConfirm"
+              placeholder="Search..."
+              placeholder-style="color: rgba(255,255,255,0.3);"
+            />
+            <view wx:if="{{isSearchExpanded}}" class="search-close-btn" catchtap="closeSearch">
+              <text>×</text>
+            </view>
+            <view class="search-btn" style="width: {{menuButtonHeight}}px; height: {{menuButtonHeight}}px;" catchtap="toggleSearch">
+              <text>{{isSearchExpanded ? '→' : '🔍'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="header-spacer {{isMenuCollapsed ? 'menu-collapsed' : ''}}" style="padding-top: {{statusBarHeight}}px;"></view>
+
+    <!-- Tags -->
+    <view wx:if="{{filterType !== 'favorites' && filterType !== 'shares'}}" class="tags-sticky {{isMenuCollapsed ? 'menu-collapsed' : ''}}">
+      <view class="animate-slide-up" style="animation-delay: 0.15s;">
+        <scroll-view scroll-x enable-flex class="tags-list">
+          <view 
+            class="tag-item {{selectedTag === '' ? 'active' : ''}}" 
+            bindtap="onTagSelect" 
+            data-tag=""
+          >
+            <text>全部</text>
+          </view>
+          <block wx:for="{{tags}}" wx:key="*this">
+            <view 
+              class="tag-item {{selectedTag === item ? 'active' : ''}}" 
+              bindtap="onTagSelect" 
+              data-tag="{{item}}"
+            >
+              <text>{{item}}</text>
+            </view>
+          </block>
+        </scroll-view>
+      </view>
+    </view>
+
+    <!-- Articles Feed -->
+    <view class="articles-feed">
+      <view wx:if="{{loading}}" class="loading-spinner">
+        <view class="spinner"></view>
+      </view>
+
+      <block wx:elif="{{articles.length > 0}}">
+        <view 
+          wx:for="{{articles}}" 
+          wx:key="id" 
+          class="article-item animate-slide-up" 
+          style="animation-delay: {{0.1 + (index * 0.05)}}s;"
+          bindtap="onArticleTap"
+          data-article="{{item}}"
+        >
+          <view class="glass-card article-card">
+            <!-- Image -->
+            <view class="card-image-container">
+              <image class="card-image" src="{{item.cover}}" mode="aspectFill"></image>
+              <view class="image-overlay"></view>
+              <view class="meta-badge">
+                <view class="badge-dot"></view>
+                <text>{{item.category}}</text>
+              </view>
+            </view>
+
+            <!-- Content -->
+            <view class="card-content">
+              <view class="author-info">
+                <view class="author-avatar">
+                  <image src="{{item.authorAvatar || '/assets/placeholder.png'}}" mode="aspectFill"></image>
+                </view>
+                <text class="author-name">{{item.author}}</text>
+              </view>
+
+              <view class="article-title">{{item.title}}</view>
+              <view class="article-snippet">{{utils.stripTags(item.content)}}</view>
+
+              <view class="card-footer">
+                <view class="stats">
+                  <text class="stat-item">👁 {{item.views}}</text>
+                  <text class="stat-item" wx:if="{{item.date}}">🕒 {{item.date}}</text>
+                </view>
+                <view class="play-btn">
+                  <text>▶</text>
+                </view>
+              </view>
+            </view>
+            
+            <view class="card-highlight"></view>
+          </view>
+        </view>
+      </block>
+
+      <view wx:elif="{{!loading}}" class="empty-state animate-slide-up" style="animation-delay: 0.4s;">
+         <view class="empty-icon-container">
+            <view class="empty-glow"></view>
+            <text class="empty-icon">🛰</text>
+         </view>
+         <text class="empty-title">维度失联</text>
+         <text class="empty-desc">{{errorMessage || '该频段目前没有活跃数据流，请尝试切换至其他探索维度。'}}</text>
+         <button class="retry-btn" bindtap="fetchData">重新扫描星域</button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<wxs module="utils">
+var stripTags = function(html) {
+  if (!html) return '';
+  var reg = getRegExp('<[^>]+>', 'g');
+  var text = html.replace(reg, '');
+  // Decode common HTML entities
+  text = text.replace(getRegExp('&nbsp;', 'g'), ' ');
+  text = text.replace(getRegExp('&lt;', 'g'), '<');
+  text = text.replace(getRegExp('&gt;', 'g'), '>');
+  text = text.replace(getRegExp('&amp;', 'g'), '&');
+  text = text.replace(getRegExp('&quot;', 'g'), '"');
+  text = text.replace(getRegExp('&#39;', 'g'), "'");
+  
+  // Truncate if too long (e.g. 100 chars)
+  if (text.length > 100) {
+    return text.substring(0, 100) + '...';
+  }
+  return text;
+}
+module.exports = {
+  stripTags: stripTags
+};
+</wxs>

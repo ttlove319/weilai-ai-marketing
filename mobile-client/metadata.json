@@ -1,0 +1,7 @@
+{
+  "name": "AI Voice Reader & Explorer",
+  "description": "A futuristic mini-program prototype featuring AI voice interaction, article reading with music-player style cards, and smooth vertical swiping navigation.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
