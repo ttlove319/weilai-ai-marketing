@@ -6,7 +6,7 @@
 - **技术栈**：Next.js 16（App Router，standalone 输出）、React 19、TypeScript、Prisma 6 + MySQL、Tailwind CSS、TipTap 富文本编辑器
 - **配套客户端**：微信小程序（企业版 / 个人版）、移动端 H5 客户端、Android 配套 App（安装包不随源码发布）
 
-![视频介绍封面](docs/images/video-cover.jpg)
+[![视频介绍封面](docs/images/video-cover.jpg)](https://youtu.be/o3y6qIhWhLw)
 
 ---
 
@@ -30,7 +30,7 @@
 
 视频介绍：《未来已来 AI 智能官网》（时长约 3 分 06 秒，1920×1080，60fps）。
 
-视频文件约 738 MB，超过 GitHub 单文件 100 MB 的限制，因此不直接放在代码仓库中。可在 [v1.0.0 发布页](https://github.com/ttlove319/weilai-ai-marketing/releases/tag/v1.0.0) 下载 [介绍视频](https://github.com/ttlove319/weilai-ai-marketing/releases/download/v1.0.0/weilai-ai-marketing-intro.mp4)。
+视频文件约 738 MB，超过 GitHub 单文件 100 MB 的限制，因此不直接放在代码仓库中。点击上方封面或打开 [YouTube 在线播放](https://youtu.be/o3y6qIhWhLw) 即可在线观看。如需下载，可在 [v1.0.0 发布页](https://github.com/ttlove319/weilai-ai-marketing/releases/tag/v1.0.0) 下载 [介绍视频](https://github.com/ttlove319/weilai-ai-marketing/releases/download/v1.0.0/weilai-ai-marketing-intro.mp4)。
 
 ---
 
