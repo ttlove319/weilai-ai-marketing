@@ -1,10 +1,38 @@
 # 未来已来-AI智能营销网站管理系统
 
-> 一套面向企业 AI 落地、智能客服与官网获客转化的网站管理系统：前台内容门户 + AI 智能客服 + 可视化管理后台 + 微信小程序 / 移动端客户端。
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-weilai.wang-2563EB)](https://www.weilai.wang)
+[![YouTube](https://img.shields.io/badge/YouTube-介绍视频-FF0000?logo=youtube&logoColor=white)](https://youtu.be/o3y6qIhWhLw)
 
-- **演示地址**：[https://www.weilai.wang](https://www.weilai.wang)
+> 一套面向企业 AI 落地、智能客服与官网获客转化的开源网站管理系统（AI CMS）：前台内容门户 + AI 智能客服与知识库 + 可视化管理后台 + 微信小程序 / 移动端客户端 + Android 管理端图文发布接口。
+
+- **演示地址**：[https://www.weilai.wang](https://www.weilai.wang)（生产环境在线演示）
+- **视频介绍**：[YouTube 在线观看](https://youtu.be/o3y6qIhWhLw)（时长 3 分 06 秒，1080p 60fps）
 - **技术栈**：Next.js 16（App Router，standalone 输出）、React 19、TypeScript、Prisma 6 + MySQL、Tailwind CSS、TipTap 富文本编辑器
 - **配套客户端**：微信小程序（企业版 / 个人版）、移动端 H5 客户端、Android 配套 App（安装包不随源码发布）
+
+### 核心亮点
+
+- **开箱即用的企业官网 + SEO/GEO 门户**：支持文章/热点/动态/图库/外链多栏目、中英文切换、深浅主题、动态 Sitemap 与结构化数据。
+- **内置 AI 智能客服与知识库**：接入主流大模型 API，支持多轮对话、知识库问答、线索询盘承接与自动汇总。
+- **全端内容运营**：Web 可视化后台 + 微信小程序 + H5 移动端 + Android 管理端一键 AI 创作、配图与语音播客生成。
+
+<details>
+<summary>English Overview (Open-Source AI Enterprise Website &amp; CMS)</summary>
+
+**Weilai AI Marketing** is an open-source, full-stack enterprise website and AI CMS built with **Next.js 16 (App Router), React 19, TypeScript, Prisma 6, MySQL, and Tailwind CSS**.
+
+- **Live Demo**: https://www.weilai.wang
+- **Intro Video**: https://youtu.be/o3y6qIhWhLw
+- **Key Features**: SEO/GEO-ready content portal, built-in AI customer service chatbot &amp; knowledge base, visual admin dashboard, WeChat Mini Program &amp; mobile H5 client, and REST APIs for Android mobile publishing with AI copywriting, image generation, and audio podcast synthesis.
+- **License**: MIT
+
+</details>
 
 [![视频介绍封面](docs/images/video-cover.jpg)](https://youtu.be/o3y6qIhWhLw)
 
